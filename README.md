@@ -13,6 +13,8 @@ app_port: 7860
 
 Live app: [FahsReview on Hugging Face Spaces](https://reviewsignal-ai-fahsreview.hf.space/)
 
+Source code: [ziyademran3/FahsReview on GitHub](https://github.com/ziyademran3/FahsReview)
+
 A research demo that scores English product reviews on how closely their writing resembles original human-written reviews (OR) versus AI-generated reviews (AI/CG). It is **not** a detector of whether a human review is deceptive or proof of authorship. Read [About the Model](https://reviewsignal-ai-fahsreview.hf.space/about) and its limitations before interpreting any score.
 
 ## Current model
