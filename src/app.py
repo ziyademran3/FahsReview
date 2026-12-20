@@ -52,7 +52,10 @@ def _env_flag_enabled(name: str) -> bool:
     return os.environ.get(name, "") == "1"
 
 
-def build_security_headers(frame_embed_hf: bool = False) -> list[tuple[bytes, bytes]]:
+def build_security_headers(
+    frame_embed_hf: bool = False,
+    csp_enforce: bool = False,
+) -> list[tuple[bytes, bytes]]:
     """Build security response headers for the current feature-flag settings."""
     headers: list[tuple[bytes, bytes]] = [
         (b"x-content-type-options", b"nosniff"),
@@ -60,13 +63,22 @@ def build_security_headers(frame_embed_hf: bool = False) -> list[tuple[bytes, by
     if not frame_embed_hf:
         headers.append((b"x-frame-options", b"DENY"))
     headers.append((b"referrer-policy", b"strict-origin-when-cross-origin"))
-    if frame_embed_hf:
-        headers.append((b"content-security-policy", FRAME_ANCESTORS_POLICY.encode("ascii")))
-    headers.append((b"content-security-policy-report-only", CSP_REPORT_ONLY.encode("ascii")))
+    if csp_enforce and frame_embed_hf:
+        merged_policy = f"{CSP_REPORT_ONLY}; {FRAME_ANCESTORS_POLICY}"
+        headers.append((b"content-security-policy", merged_policy.encode("ascii")))
+    elif csp_enforce:
+        headers.append((b"content-security-policy", CSP_REPORT_ONLY.encode("ascii")))
+    else:
+        if frame_embed_hf:
+            headers.append((b"content-security-policy", FRAME_ANCESTORS_POLICY.encode("ascii")))
+        headers.append((b"content-security-policy-report-only", CSP_REPORT_ONLY.encode("ascii")))
     return headers
 
 
-SECURITY_HEADERS = build_security_headers(frame_embed_hf=_env_flag_enabled("FRAME_EMBED_HF"))
+SECURITY_HEADERS = build_security_headers(
+    frame_embed_hf=_env_flag_enabled("FRAME_EMBED_HF"),
+    csp_enforce=_env_flag_enabled("CSP_ENFORCE"),
+)
 MAX_META_FIELD_CHARS = 100
 RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "60"))
 BATCH_RATE_LIMIT_PER_MINUTE = int(os.environ.get("BATCH_RATE_LIMIT_PER_MINUTE", "15"))
@@ -285,7 +297,10 @@ class RequestBodyLimitMiddleware:
         self.security_headers = (
             list(security_headers)
             if security_headers is not None
-            else build_security_headers(frame_embed_hf=_env_flag_enabled("FRAME_EMBED_HF"))
+            else build_security_headers(
+                frame_embed_hf=_env_flag_enabled("FRAME_EMBED_HF"),
+                csp_enforce=_env_flag_enabled("CSP_ENFORCE"),
+            )
         )
 
     @staticmethod
@@ -373,7 +388,10 @@ class ProductionGuardMiddleware:
         self.SECURITY_HEADERS = (
             list(security_headers)
             if security_headers is not None
-            else build_security_headers(frame_embed_hf=_env_flag_enabled("FRAME_EMBED_HF"))
+            else build_security_headers(
+                frame_embed_hf=_env_flag_enabled("FRAME_EMBED_HF"),
+                csp_enforce=_env_flag_enabled("CSP_ENFORCE"),
+            )
         )
         self.application = app
         self.max_per_minute = max_per_minute
