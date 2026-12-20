@@ -284,9 +284,16 @@ details[open] > .influence-summary .influence-arrow {
   max-width: 100%;
 }
 
+#batch-results-container #batch-charts-row,
+#multiple-view-wrap #multiple-charts-row {
+  grid-template-columns: 1fr 2fr;
+}
+
 @media (max-width: 900px) {
   #batch-results-container .row,
-  #multiple-view-wrap .row {
+  #multiple-view-wrap .row,
+  #batch-results-container #batch-charts-row,
+  #multiple-view-wrap #multiple-charts-row {
     grid-template-columns: 1fr;
   }
 }
@@ -992,14 +999,17 @@ textarea {
   #multiple-kpis {
     order: 2 !important;
   }
-  #multiple-verdict-card {
+  #multiple-charts-row {
     order: 3 !important;
   }
   #multiple-histogram-card {
-    order: 4 !important;
+    order: 1 !important;
+  }
+  #multiple-verdict-card {
+    order: 2 !important;
   }
   #multiple-tables-row {
-    order: 5 !important;
+    order: 4 !important;
   }
   #multiple-results-card {
     order: 1 !important;
@@ -1011,6 +1021,7 @@ textarea {
   /* Mobile Tap Targets - Ensure all interactive controls reach at least 44px */
   #single-verdict-card,
   #single-result-content,
+  #multiple-charts-row,
   #multiple-verdict-card,
   #multiple-results-card,
   #batch-charts-row,

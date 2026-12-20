@@ -1857,9 +1857,21 @@
 
     const multipleDonutPane = document.querySelector("#multiple-donut-pane");
     const multipleDonutSvg = multipleDonutPane ? multipleDonutPane.querySelector("svg") : null;
+    const multipleDonut = document.querySelector("#multiple-donut");
+    const multipleDonutCenterCount = document.querySelector("#multiple-donut-center-count");
+    const multipleDonutLo = document.querySelector("#multiple-donut-lo");
+    const multipleDonutBo = document.querySelector("#multiple-donut-bo");
+    const multipleDonutHi = document.querySelector("#multiple-donut-hi");
+    const multipleHistogramCard = document.querySelector("#multiple-histogram-card");
     const multipleVerdictCard = document.querySelector("#multiple-verdict-card");
     const multipleResultsCard = document.querySelector("#multiple-results-card");
     const multipleResultsTbody = document.querySelector("#multiple-results-tbody");
+
+    const exactLoPct = analyzedCount > 0 ? (lowerCount / analyzedCount * 100) : 0;
+    const exactBoPct = analyzedCount > 0 ? (boCount / analyzedCount * 100) : 0;
+    const exactHiPct = analyzedCount > 0 ? (hiCount / analyzedCount * 100) : 0;
+    const mc1 = exactLoPct;
+    const mc2 = exactLoPct + exactBoPct;
 
     const formatDupText = () => {
       return skippedCount > 0
@@ -1876,6 +1888,14 @@
       if (multipleKpiThreshold) multipleKpiThreshold.textContent = `Threshold ${threshold.toFixed(2)}`;
       if (multipleKpiHigher) multipleKpiHigher.textContent = `${hiCount} of ${analyzedCount}`;
       if (multipleKpiHigherPct) multipleKpiHigherPct.textContent = `${targetHigherPct}% of reviews`;
+
+      if (multipleDonutCenterCount) multipleDonutCenterCount.textContent = String(analyzedCount);
+      if (multipleDonutLo) multipleDonutLo.textContent = `${lowerCount} (${exactLoPct.toFixed(1)}%)`;
+      if (multipleDonutBo) multipleDonutBo.textContent = `${boCount} (${exactBoPct.toFixed(1)}%)`;
+      if (multipleDonutHi) multipleDonutHi.textContent = `${hiCount} (${exactHiPct.toFixed(1)}%)`;
+      if (multipleDonut) {
+        multipleDonut.style.background = analyzedCount > 0 ? computeConicSweep(1, mc1, mc2) : "conic-gradient(#eeeeee 0% 100%)";
+      }
 
       if (multipleVerdictLoCount) multipleVerdictLoCount.textContent = String(lowerCount);
       if (multipleVerdictLoPct) multipleVerdictLoPct.textContent = `${loPct}%`;
@@ -1894,6 +1914,12 @@
     if (multipleKpiHigher) multipleKpiHigher.textContent = `0 of ${analyzedCount}`;
     if (multipleKpiHigherPct) multipleKpiHigherPct.textContent = "0% of reviews";
 
+    if (multipleDonutCenterCount) multipleDonutCenterCount.textContent = "0";
+    if (multipleDonutLo) multipleDonutLo.textContent = "0 (0.0%)";
+    if (multipleDonutBo) multipleDonutBo.textContent = "0 (0.0%)";
+    if (multipleDonutHi) multipleDonutHi.textContent = "0 (0.0%)";
+    if (multipleDonut) multipleDonut.style.background = "conic-gradient(#eeeeee 0% 100%)";
+
     if (multipleVerdictLoCount) multipleVerdictLoCount.textContent = "0";
     if (multipleVerdictLoPct) multipleVerdictLoPct.textContent = "0%";
     if (multipleVerdictBoCount) multipleVerdictBoCount.textContent = "0";
@@ -1911,6 +1937,7 @@
     // Set transition: "none" on every element GSAP animates at timeline start
     const animatedElements = [
       ...kpiCards,
+      multipleHistogramCard,
       multipleVerdictCard,
       multipleResultsCard,
       ...firstRows,
@@ -1932,6 +1959,14 @@
         if (multipleKpiHigher) multipleKpiHigher.textContent = `${hiCount} of ${analyzedCount}`;
         if (multipleKpiHigherPct) multipleKpiHigherPct.textContent = `${targetHigherPct}% of reviews`;
 
+        if (multipleDonutCenterCount) multipleDonutCenterCount.textContent = String(analyzedCount);
+        if (multipleDonutLo) multipleDonutLo.textContent = `${lowerCount} (${exactLoPct.toFixed(1)}%)`;
+        if (multipleDonutBo) multipleDonutBo.textContent = `${boCount} (${exactBoPct.toFixed(1)}%)`;
+        if (multipleDonutHi) multipleDonutHi.textContent = `${hiCount} (${exactHiPct.toFixed(1)}%)`;
+        if (multipleDonut) {
+          multipleDonut.style.background = analyzedCount > 0 ? computeConicSweep(1, mc1, mc2) : "conic-gradient(#eeeeee 0% 100%)";
+        }
+
         if (multipleVerdictLoCount) multipleVerdictLoCount.textContent = String(lowerCount);
         if (multipleVerdictLoPct) multipleVerdictLoPct.textContent = `${loPct}%`;
         if (multipleVerdictBoCount) multipleVerdictBoCount.textContent = String(boCount);
@@ -1944,7 +1979,7 @@
         activeMultipleDonutCleanup = null;
 
         // Clear props on animated cards, rows, and donut
-        clearAnimProps([...kpiCards, multipleVerdictCard, multipleResultsCard, ...firstRows, multipleDonutSvg].filter(Boolean));
+        clearAnimProps([...kpiCards, multipleHistogramCard, multipleVerdictCard, multipleResultsCard, ...firstRows, multipleDonutSvg].filter(Boolean));
         multipleAnalysisTl = null;
       },
     });
@@ -1972,10 +2007,10 @@
       },
     }, "start");
 
-    // Reveal verdict card
-    multipleAnalysisTl.fromTo(multipleVerdictCard,
+    // Reveal charts row cards
+    multipleAnalysisTl.fromTo([multipleHistogramCard, multipleVerdictCard].filter(Boolean),
       { autoAlpha: 0, y: 10 },
-      { autoAlpha: 1, y: 0, duration: 0.4 },
+      { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.08 },
       "start+=0.1"
     );
 
@@ -1986,15 +2021,39 @@
         duration: 0.8,
         ease: "power2.out",
       }, "start+=0.2");
+    } else if (multipleDonut) {
+      addCountUp(multipleAnalysisTl, {
+        from: 0,
+        to: 1,
+        duration: 0.8,
+        ease: "power2.out",
+        onUpdate: (p) => {
+          multipleDonut.style.background = analyzedCount > 0 ? computeConicSweep(p, mc1, mc2) : "conic-gradient(#eeeeee 0% 100%)";
+        },
+      }, "start+=0.2");
     }
 
-    // Verdict table counts and percentages count-up
+    // Donut center & legend count-up (matching CSV Classification card)
+    addCountUp(multipleAnalysisTl, {
+      from: 0,
+      to: analyzedCount,
+      duration: 0.8,
+      ease: "power2.out",
+      onUpdate: (val) => {
+        if (multipleDonutCenterCount) multipleDonutCenterCount.textContent = String(Math.round(val));
+      },
+    }, "start+=0.2");
+
+    // Verdict table & legend counts and percentages count-up
     addCountUp(multipleAnalysisTl, {
       from: 0,
       to: 1,
       duration: 0.8,
       ease: "power2.out",
       onUpdate: (progress) => {
+        if (multipleDonutLo) multipleDonutLo.textContent = `${Math.round(progress * lowerCount)} (${(progress * exactLoPct).toFixed(1)}%)`;
+        if (multipleDonutBo) multipleDonutBo.textContent = `${Math.round(progress * boCount)} (${(progress * exactBoPct).toFixed(1)}%)`;
+        if (multipleDonutHi) multipleDonutHi.textContent = `${Math.round(progress * hiCount)} (${(progress * exactHiPct).toFixed(1)}%)`;
         if (multipleVerdictLoCount) multipleVerdictLoCount.textContent = String(Math.round(progress * lowerCount));
         if (multipleVerdictLoPct) multipleVerdictLoPct.textContent = `${Math.round(progress * loPct)}%`;
         if (multipleVerdictBoCount) multipleVerdictBoCount.textContent = String(Math.round(progress * boCount));
@@ -2133,6 +2192,7 @@
       }
 
       const multipleKpis = document.querySelector("#multiple-kpis");
+      const multipleChartsRow = document.querySelector("#multiple-charts-row");
       const multipleVerdictCard = document.querySelector("#multiple-verdict-card");
       const multipleHistogramCard = document.querySelector("#multiple-histogram-card");
       const multipleHistogramSvg = document.querySelector("#multiple-histogram-svg");
@@ -2157,6 +2217,7 @@
       }
 
       if (multipleKpis) multipleKpis.hidden = false;
+      if (multipleChartsRow) multipleChartsRow.hidden = false;
       if (multipleVerdictCard) multipleVerdictCard.hidden = false;
       if (multipleHistogramCard) multipleHistogramCard.hidden = false;
       if (multipleTablesRow) multipleTablesRow.hidden = false;
@@ -2232,6 +2293,7 @@
     multipleBatchRows = [];
     updateWordCounts();
     const multipleKpis = document.querySelector("#multiple-kpis");
+    const multipleChartsRow = document.querySelector("#multiple-charts-row");
     const multipleVerdictCard = document.querySelector("#multiple-verdict-card");
     const multipleHistogramCard = document.querySelector("#multiple-histogram-card");
     const multipleHistogramSvg = document.querySelector("#multiple-histogram-svg");
@@ -2239,6 +2301,7 @@
     const multipleResultsCard = document.querySelector("#multiple-results-card");
     const multipleHighestList = document.querySelector("#multiple-highest-scoring-list");
     if (multipleKpis) multipleKpis.hidden = true;
+    if (multipleChartsRow) multipleChartsRow.hidden = true;
     if (multipleVerdictCard) multipleVerdictCard.hidden = true;
     if (multipleHistogramCard) multipleHistogramCard.hidden = true;
     if (multipleHistogramSvg) multipleHistogramSvg.innerHTML = "";
@@ -2247,6 +2310,16 @@
     if (multipleHighestList) multipleHighestList.innerHTML = "";
     const multipleDonutPane = document.querySelector("#multiple-donut-pane");
     if (multipleDonutPane) multipleDonutPane.innerHTML = "";
+    const multipleDonut = document.querySelector("#multiple-donut");
+    if (multipleDonut) multipleDonut.style.background = "#eeeeee";
+    const multipleDonutCenterCount = document.querySelector("#multiple-donut-center-count");
+    if (multipleDonutCenterCount) multipleDonutCenterCount.textContent = "0";
+    const multipleDonutLo = document.querySelector("#multiple-donut-lo");
+    if (multipleDonutLo) multipleDonutLo.textContent = "0 (0.0%)";
+    const multipleDonutBo = document.querySelector("#multiple-donut-bo");
+    if (multipleDonutBo) multipleDonutBo.textContent = "0 (0.0%)";
+    const multipleDonutHi = document.querySelector("#multiple-donut-hi");
+    if (multipleDonutHi) multipleDonutHi.textContent = "0 (0.0%)";
     if (multipleResultsTbody) multipleResultsTbody.innerHTML = "";
     if (multipleKpiAnalyzed) multipleKpiAnalyzed.textContent = "0";
     if (multipleKpiDuplicates) multipleKpiDuplicates.textContent = "0 duplicates removed";

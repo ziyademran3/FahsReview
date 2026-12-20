@@ -32,7 +32,7 @@
     "url": "https://reviewsignal-ai-fahsreview.hf.space/"
   }
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=20261216_score_scale">
+  <link rel="stylesheet" href="/static/styles.css?v=20261220_charts_ratio">
   <script src="/static/vendor/gsap/gsap.min.js" defer></script>
   <script src="/static/csv-utils.js" defer></script>
   <script src="/static/history-store.js" defer></script>
@@ -247,32 +247,30 @@
               </div>
             </section>
 
-            <section class="card" id="multiple-verdict-card" hidden>
-              <div class="verdict-container">
-                <div class="verdict-donut-pane" id="multiple-donut-pane" role="img" aria-label="Batch breakdown chart">
-                </div>
-                <div class="verdict-table-pane">
-                  <h2 class="h2">Batch Verdict</h2>
-                  <div class="wrap" style="margin-top:14px">
-                    <table class="summary-table">
-                      <thead><tr><th scope="col">Classification</th><th scope="col">Reviews</th><th scope="col">%</th><th scope="col">What it means</th></tr></thead>
-                      <tbody>
-                        <tr><td><span class="swatch swatch-lo" aria-hidden="true"></span><span class="pill lo">Lower</span></td><td><strong id="multiple-verdict-lo-count">-</strong></td><td><strong id="multiple-verdict-lo-pct">-</strong></td><td id="multiple-verdict-lo-desc">Resembles original reviews.</td></tr>
-                        <tr><td><span class="swatch swatch-bo" aria-hidden="true"></span><span class="pill bo">Borderline</span></td><td><strong id="multiple-verdict-bo-count">-</strong></td><td><strong id="multiple-verdict-bo-pct">-</strong></td><td id="multiple-verdict-bo-desc">Borderline zone. Check manually.</td></tr>
-                        <tr><td><span class="swatch swatch-hi" aria-hidden="true"></span><span class="pill hi">Higher</span></td><td><strong id="multiple-verdict-hi-count">-</strong></td><td><strong id="multiple-verdict-hi-pct">-</strong></td><td id="multiple-verdict-hi-desc">Resembles AI-generated.</td></tr>
-                      </tbody>
-                    </table>
+            <section class="row" id="multiple-charts-row" hidden>
+              <div class="card" id="multiple-verdict-card" hidden>
+                <h2 class="h2">Classification</h2>
+                <div style="display:flex;justify-content:center;margin-top:26px">
+                  <div id="multiple-donut" style="position:relative;width:170px;height:170px;border-radius:50%;background:#eeeeee" role="img" aria-label="Classification donut">
+                    <div style="position:absolute;inset:28px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                      <span style="font-size:26px;font-weight:700" id="multiple-donut-center-count">0</span>
+                      <span class="muted">reviews</span>
+                    </div>
                   </div>
-                  <div class="muted" style="margin-top:12px">Percentages are shares of the reviews analyzed. They are estimates, not proof.</div>
+                </div>
+                <div class="leg" id="multiple-donut-legend">
+                  <span><i class="dot" style="background:#0a2cf5"></i>Lower · <span id="multiple-donut-lo">0 (0.0%)</span></span>
+                  <span><i class="dot" style="background:var(--pill-bo-text)"></i>Borderline · <span id="multiple-donut-bo">0 (0.0%)</span></span>
+                  <span><i class="dot" style="background:#f2705e"></i>Higher · <span id="multiple-donut-hi">0 (0.0%)</span></span>
                 </div>
               </div>
-            </section>
 
-            <section class="card" id="multiple-histogram-card" hidden>
-              <h2 class="h2">Score Distribution</h2>
-              <div class="wrap">
-                <svg id="multiple-histogram-svg" viewBox="0 0 720 270" width="100%" style="min-width:520px;margin-top:10px" role="img" aria-label="Score Distribution Histogram">
-                </svg>
+              <div class="card" id="multiple-histogram-card" hidden>
+                <h2 class="h2">Score Distribution</h2>
+                <div class="wrap">
+                  <svg id="multiple-histogram-svg" viewBox="0 0 720 270" width="100%" style="min-width:520px;margin-top:10px" role="img" aria-label="Score Distribution Histogram">
+                  </svg>
+                </div>
               </div>
             </section>
 
@@ -425,14 +423,6 @@
 
             <section class="row" id="batch-charts-row">
               <div class="card">
-                <h2 class="h2">Score Distribution</h2>
-                <div class="wrap">
-                  <svg id="batch-histogram-svg" viewBox="0 0 720 270" width="100%" style="min-width:520px;margin-top:10px" role="img" aria-label="Score Distribution Histogram">
-                  </svg>
-                </div>
-              </div>
-
-              <div class="card">
                 <h2 class="h2">Classification</h2>
                 <div style="display:flex;justify-content:center;margin-top:26px">
                   <div id="batch-donut" style="position:relative;width:170px;height:170px;border-radius:50%;background:#eeeeee" role="img" aria-label="Classification donut">
@@ -446,6 +436,14 @@
                   <span><i class="dot" style="background:#0a2cf5"></i>Lower · <span id="batch-donut-lo">0 (0%)</span></span>
                   <span><i class="dot" style="background:var(--pill-bo-text)"></i>Borderline · <span id="batch-donut-bo">0 (0%)</span></span>
                   <span><i class="dot" style="background:#f2705e"></i>Higher · <span id="batch-donut-hi">0 (0%)</span></span>
+                </div>
+              </div>
+
+              <div class="card">
+                <h2 class="h2">Score Distribution</h2>
+                <div class="wrap">
+                  <svg id="batch-histogram-svg" viewBox="0 0 720 270" width="100%" style="min-width:520px;margin-top:10px" role="img" aria-label="Score Distribution Histogram">
+                  </svg>
                 </div>
               </div>
             </section>
