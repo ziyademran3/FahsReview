@@ -504,7 +504,7 @@ kpiThreshold.textContent = "Threshold 0.53";
 kpiHigher.textContent = "1 of 10";
 kpiHigherPct.textContent = "10.0% of reviews";
 
-batchDonut.style.background = "conic-gradient(#0a2cf5 0 80.00%, #9ca3af 80.00% 90.00%, #f2705e 90.00% 100%)";
+batchDonut.style.background = "conic-gradient(#0a2cf5 0 80.00%, #4b5563 80.00% 90.00%, #f2705e 90.00% 100%)";
 donutCenterCount.textContent = "10";
 donutLo.textContent = "8 (80.0%)";
 donutBo.textContent = "1 (10.0%)";
@@ -548,7 +548,7 @@ const expectedB = {
   donutLo: "5 (10.0%)",
   donutBo: "3 (6.0%)",
   donutHi: "42 (84.0%)",
-  donutBg: "conic-gradient(#0a2cf5 0 10.00%, #9ca3af 10.00% 16.00%, #f2705e 16.00% 100%)",
+  donutBg: "conic-gradient(#0a2cf5 0 10.00%, #4b5563 10.00% 16.00%, #f2705e 16.00% 100%)",
   counts: [5, 3, 42],
 };
 

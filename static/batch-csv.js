@@ -19,6 +19,8 @@
     detectCsvHeadersAndColumns,
     isKnownReviewHeader,
     escapeHtml: csvEscapeHtml,
+    DONUT_BORDERLINE_COLOR,
+    formatBandBound,
   } = csvUtils || {};
 
   const defaultEscapeHtml = csvEscapeHtml || ((str) => (str == null ? "" : String(str)));
@@ -122,7 +124,7 @@
     svgEl.setAttribute(
       "aria-label",
       hasBand
-        ? `Histogram of review counts by model score. ${lowerCount} reviews score below ${lo.toFixed(2)}, ${boCount} are borderline, ${hiCount} are above ${hi.toFixed(2)}.`
+        ? `Histogram of review counts by model score. ${lowerCount} reviews score below ${formatBandBound(lo)}, ${boCount} are borderline, ${hiCount} are above ${formatBandBound(hi)}.`
         : `Histogram of review counts by model score. ${lowerCount} Lower, ${boCount} Borderline, ${hiCount} Higher.`
     );
 
@@ -159,7 +161,7 @@
       const barH = scaleCeil > 0 ? (count / scaleCeil) * 190 : 0;
       const barY = 220.0 - barH;
       const center = (i + 0.5) / 10;
-      const color = hasBand ? (center < lo ? "#0a2cf5" : (center > hi ? "#f2705e" : "#9ca3af")) : "#0a2cf5";
+      const color = hasBand ? (center < lo ? "#0a2cf5" : (center > hi ? "#f2705e" : DONUT_BORDERLINE_COLOR)) : "#0a2cf5";
 
       if (barH > 0) {
         svgHtml += `<rect x="${barX}" y="${barY.toFixed(1)}" width="54" height="${barH.toFixed(1)}" rx="4" fill="${color}"/>`;
@@ -173,7 +175,7 @@
       svgHtml += `<text x="${threshX.toFixed(1)}" y="22" text-anchor="middle" fill="#1a1d3a" font-weight="600">Threshold ${thresh.toFixed(2)}</text>`;
     }
     if (hasBand) {
-      svgHtml += `<text x="700" y="22" text-anchor="end">Borderline band ${lo.toFixed(2)} \u2013 ${hi.toFixed(2)}</text>`;
+      svgHtml += `<text x="700" y="22" text-anchor="end">Borderline band ${formatBandBound(lo)} \u2013 ${formatBandBound(hi)}</text>`;
     }
 
     for (let i = 0; i <= 10; i++) {
@@ -538,7 +540,7 @@
       const c1 = loPct;
       const c2 = loPct + boPct;
 
-      batchDonut.style.background = `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, #9ca3af ${c1.toFixed(2)}% ${c2.toFixed(2)}%, #f2705e ${c2.toFixed(2)}% 100%)`;
+      batchDonut.style.background = `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, ${DONUT_BORDERLINE_COLOR} ${c1.toFixed(2)}% ${c2.toFixed(2)}%, #f2705e ${c2.toFixed(2)}% 100%)`;
       batchDonut.setAttribute("aria-label", `${loCount} lower, ${boCount} borderline, ${hiCount} higher`);
 
       if (batchDonutCenterCount) batchDonutCenterCount.textContent = String(total);

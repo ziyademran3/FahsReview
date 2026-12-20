@@ -14,6 +14,8 @@
     escapeHtml,
     isNonLatinText,
     initMobileNav,
+    DONUT_BORDERLINE_COLOR,
+    formatBandBound,
   } = csvUtils || {};
 
   const DEFAULT_INPUT_CONFIG = {
@@ -50,9 +52,9 @@
       hiWidthPct,
       threshPct,
       gradient: `linear-gradient(90deg,#c9d3ff 0 ${loPct}%,#d1d5db ${loPct}% ${hiPct}%,#f9c2b9 ${hiPct}% 100%)`,
-      loLabel: lo.toFixed(2),
-      threshLabel: threshold.toFixed(2),
-      hiLabel: hi.toFixed(2),
+      loLabel: formatBandBound(lo),
+      threshLabel: formatBandBound(threshold),
+      hiLabel: formatBandBound(hi),
     };
   };
 
@@ -184,7 +186,7 @@
     const hiCount = counts?.higher ?? 0;
 
     const lowerColor = "#0a2cf5";
-    const boColor = "#4b5563"; // high contrast slate gray (contrast > 7:1 against white)
+    const boColor = DONUT_BORDERLINE_COLOR; // high contrast slate gray (contrast > 7:1 against white)
     const hiColor = "#f2705e";
 
     const centerMain = String(total);
@@ -1121,9 +1123,9 @@
     const loDescEl = document.querySelector("#multiple-verdict-lo-desc");
     const boDescEl = document.querySelector("#multiple-verdict-bo-desc");
     const hiDescEl = document.querySelector("#multiple-verdict-hi-desc");
-    if (loDescEl) loDescEl.textContent = hasBand ? `Score below ${lo.toFixed(2)}. Resembles original reviews.` : "Resembles original reviews.";
-    if (boDescEl) boDescEl.textContent = hasBand ? `Score ${lo.toFixed(2)} to ${hi.toFixed(2)}. Check manually.` : "Borderline zone. Check manually.";
-    if (hiDescEl) hiDescEl.textContent = hasBand ? `Score above ${hi.toFixed(2)}. Resembles AI-generated.` : "Resembles AI-generated.";
+    if (loDescEl) loDescEl.textContent = hasBand ? `Score below ${formatBandBound(lo)}. Resembles original reviews.` : "Resembles original reviews.";
+    if (boDescEl) boDescEl.textContent = hasBand ? `Score ${formatBandBound(lo)} to ${formatBandBound(hi)}. Check manually.` : "Borderline zone. Check manually.";
+    if (hiDescEl) hiDescEl.textContent = hasBand ? `Score above ${formatBandBound(hi)}. Resembles AI-generated.` : "Resembles AI-generated.";
 
     const layout = computeScaleLayout(lo, threshold, hi);
     const singleScaleBar = document.querySelector("#single-scale-bar");
@@ -2106,9 +2108,9 @@
       const multipleVerdictLoDesc = document.querySelector("#multiple-verdict-lo-desc");
       const multipleVerdictBoDesc = document.querySelector("#multiple-verdict-bo-desc");
       const multipleVerdictHiDesc = document.querySelector("#multiple-verdict-hi-desc");
-      if (multipleVerdictLoDesc) multipleVerdictLoDesc.textContent = loBand !== null ? `Score below ${loBand.toFixed(2)}. Resembles original reviews.` : "Resembles original reviews.";
-      if (multipleVerdictBoDesc) multipleVerdictBoDesc.textContent = (loBand !== null && hiBand !== null) ? `Score ${loBand.toFixed(2)} to ${hiBand.toFixed(2)}. Check manually.` : "Borderline zone. Check manually.";
-      if (multipleVerdictHiDesc) multipleVerdictHiDesc.textContent = hiBand !== null ? `Score above ${hiBand.toFixed(2)}. Resembles AI-generated.` : "Resembles AI-generated.";
+      if (multipleVerdictLoDesc) multipleVerdictLoDesc.textContent = loBand !== null ? `Score below ${formatBandBound(loBand)}. Resembles original reviews.` : "Resembles original reviews.";
+      if (multipleVerdictBoDesc) multipleVerdictBoDesc.textContent = (loBand !== null && hiBand !== null) ? `Score ${formatBandBound(loBand)} to ${formatBandBound(hiBand)}. Check manually.` : "Borderline zone. Check manually.";
+      if (multipleVerdictHiDesc) multipleVerdictHiDesc.textContent = hiBand !== null ? `Score above ${formatBandBound(hiBand)}. Resembles AI-generated.` : "Resembles AI-generated.";
 
       // Kill previous animation timeline before re-rendering
       if (activeMultipleDonutCleanup) {
@@ -2289,12 +2291,12 @@
       return `conic-gradient(#0a2cf5 0 ${E.toFixed(2)}%, #eeeeee ${E.toFixed(2)}% 100%)`;
     }
     if (E <= c2) {
-      return `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, #9ca3af ${c1.toFixed(2)}% ${E.toFixed(2)}%, #eeeeee ${E.toFixed(2)}% 100%)`;
+      return `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, ${DONUT_BORDERLINE_COLOR} ${c1.toFixed(2)}% ${E.toFixed(2)}%, #eeeeee ${E.toFixed(2)}% 100%)`;
     }
     if (E < 99.99) {
-      return `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, #9ca3af ${c1.toFixed(2)}% ${c2.toFixed(2)}%, #f2705e ${c2.toFixed(2)}% ${E.toFixed(2)}%, #eeeeee ${E.toFixed(2)}% 100%)`;
+      return `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, ${DONUT_BORDERLINE_COLOR} ${c1.toFixed(2)}% ${c2.toFixed(2)}%, #f2705e ${c2.toFixed(2)}% ${E.toFixed(2)}%, #eeeeee ${E.toFixed(2)}% 100%)`;
     }
-    return `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, #9ca3af ${c1.toFixed(2)}% ${c2.toFixed(2)}%, #f2705e ${c2.toFixed(2)}% 100%)`;
+    return `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, ${DONUT_BORDERLINE_COLOR} ${c1.toFixed(2)}% ${c2.toFixed(2)}%, #f2705e ${c2.toFixed(2)}% 100%)`;
   };
 
   const animateCsvAnalysis = ({

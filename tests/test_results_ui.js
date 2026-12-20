@@ -789,7 +789,7 @@ console.log("Suite 7: Dynamic threshold/band config & stale-literal guard");
     currentLayout.gradient,
     "linear-gradient(90deg,#c9d3ff 0 38.75%,#d1d5db 38.75% 55.00%,#f9c2b9 55.00% 100%)"
   );
-  assert.strictEqual(currentLayout.loLabel, "0.39");
+  assert.strictEqual(currentLayout.loLabel, "0.3875");
   assert.strictEqual(currentLayout.threshLabel, "0.49");
   assert.strictEqual(currentLayout.hiLabel, "0.55");
 

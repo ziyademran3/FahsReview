@@ -94,9 +94,16 @@
     }
   };
 
+  const DONUT_BORDERLINE_COLOR = "#4b5563";
+
+  const formatBandBound = (value) => {
+    if (!isFiniteNum(value)) return "";
+    return value.toFixed(4).replace(/\.?0+$/, "");
+  };
+
   const formatBandRange = (band) => {
     if (!band || !isFiniteNum(band.lo) || !isFiniteNum(band.hi)) return "";
-    return `${band.lo.toFixed(2)}\u2013${band.hi.toFixed(2)}`;
+    return `${formatBandBound(band.lo)}\u2013${formatBandBound(band.hi)}`;
   };
 
   const DEFAULT_INPUT_CONFIG = Object.freeze({ min_words: 5, max_words: 300, max_batch_reviews: 500, max_review_chars: 10000 });
@@ -511,7 +518,7 @@
   };
 
   return {
-    isNonNegInt, isFiniteNum, validateBandAndThreshold, formatBandRange,
+    isNonNegInt, isFiniteNum, validateBandAndThreshold, DONUT_BORDERLINE_COLOR, formatBandBound, formatBandRange,
     escapeHtml, isNonLatinText, initMobileNav,
     DEFAULT_INPUT_CONFIG, MAX_BATCH_REVIEWS, PYTHON_SPACE_REGEX, PYTHON_SPACE_GLOBAL, PYTHON_SPACE_TRIM,
     countWordsAdvisory, detectDelimiter, parseCsv, classifyRowExclusion, processBatchFileRows,
