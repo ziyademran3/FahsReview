@@ -1,0 +1,25 @@
+{
+  "status": "feasible",
+  "selected_band": {
+    "lo": 0.3875,
+    "hi": 0.55,
+    "width": 0.16250000000000003,
+    "coverage": 0.036625,
+    "outside_band_error_rate": 0.049954586739327886,
+    "midpoint": 0.46875
+  },
+  "constraints": {
+    "max_outside_error_rate_X": 0.05,
+    "max_coverage_Y": 0.2,
+    "decision_threshold": 0.49
+  },
+  "search_summary": {
+    "total_validation_samples": 8000
+  },
+  "input_artifacts": {
+    "model_name": "B1",
+    "frozen_date": "2026-12-16",
+    "model_path": "models/b1_v8.joblib",
+    "model_sha256": "2a9854018b77106957af568967c218c629d08180028c3c3ec7602cd9da69934d"
+  }
+}

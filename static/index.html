@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="Free AI review detector for English product reviews. Spot AI-generated language patterns and behavioral signals in a single review or CSV batch.">
+  <meta name="application-name" content="Fahs Review">
+  <meta name="google-site-verification" content="-nKjzFCUH0ia7O66jvQYMGx05G1eIK8PzZZU_URPWjU" />
+  <link rel="canonical" href="https://reviewsignal-ai-fahsreview.hf.space/">
+  <meta property="og:site_name" content="Fahs Review">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reviewsignal-ai-fahsreview.hf.space/">
+  <meta property="og:title" content="Fahs Review — AI & Fake Review Detector">
+  <meta property="og:description" content="Free AI review detector for English product reviews. Spot AI-generated language patterns and behavioral signals in a single review or CSV batch.">
+  <meta property="og:image" content="https://reviewsignal-ai-fahsreview.hf.space/static/icons/favicon-192x192.png">
+  <title>FahsReview — AI &amp; Fake Review Detector</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/static/icons/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/icons/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/favicon-192x192.png">
+  <link rel="icon" type="image/svg+xml" href="/static/icons/logo.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/static/site.webmanifest">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Fahs Review",
+    "alternateName": ["FahsReview", "Fahs Review AI"],
+    "url": "https://reviewsignal-ai-fahsreview.hf.space/"
+  }
+  </script>
+  <link rel="stylesheet" href="/static/styles.css?v=20261216_score_scale">
+  <script src="/static/vendor/gsap/gsap.min.js" defer></script>
+  <script src="/static/csv-utils.js" defer></script>
+  <script src="/static/history-store.js" defer></script>
+  <script src="/static/batch-csv.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="side" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-top">
+        <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-0.02em;padding-left:8px">
+          <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 6h26a4 4 0 014 4v14a4 4 0 01-4 4H18l-7 6v-6H6a4 4 0 01-4-4V10a4 4 0 014-4z" fill="#0a2cf5"/><rect x="8" y="12" width="18" height="2.8" rx="1.4" fill="#fff"/><rect x="8" y="18" width="11" height="2.8" rx="1.4" fill="#fff"/><circle cx="32" cy="28" r="9" fill="#fff" stroke="#f2705e" stroke-width="3.4"/><path d="M38.5 34.5L45 41" stroke="#f2705e" stroke-width="3.6" stroke-linecap="round"/></svg>
+          FahsReview
+        </div>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu" style="display:none">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="lbl">MAIN MENU</div>
+      <a class="nav on" id="nav-analyze" href="/#analyze" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1d3a" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>
+        Analyze Reviews
+      </a>
+      <a class="nav" id="nav-csv-batch" href="/#batch">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1d3a" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+        Upload CSV
+      </a>
+      <a class="nav" id="nav-history" href="/#history">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1d3a" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        Audit History
+      </a>
+      <div class="lbl" style="margin-top:34px">INFO</div>
+      <a class="nav" id="nav-about" href="/about">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1d3a" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.5"/></svg>
+        About the Model
+      </a>
+    </aside>
+
+    <div style="min-width:0;display:flex;flex-direction:column">
+      <header class="mobile-header" aria-label="Mobile navigation header" style="display:none">
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="mobile-brand">
+          <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 6h26a4 4 0 014 4v14a4 4 0 01-4 4H18l-7 6v-6H6a4 4 0 01-4-4V10a4 4 0 014-4z" fill="#0a2cf5"/><rect x="8" y="12" width="18" height="2.8" rx="1.4" fill="#fff"/><rect x="8" y="18" width="11" height="2.8" rx="1.4" fill="#fff"/><circle cx="32" cy="28" r="9" fill="#fff" stroke="#f2705e" stroke-width="3.4"/><path d="M38.5 34.5L45 41" stroke="#f2705e" stroke-width="3.6" stroke-linecap="round"/></svg>
+          <span>FahsReview</span>
+        </div>
+      </header>
+      <main class="main" id="main-content">
+
+        <!-- ==========================================
+             ANALYZE REVIEWS VIEW (Single & Multiple)
+             ========================================== -->
+        <div id="analyze-section">
+          <div>
+            <div style="font-size:12px;color:#6b7280">FahsReview / <span style="color:#0a2cf5">Analyze Reviews</span></div>
+            <h1 style="margin:10px 0 0;font-size:22px;font-weight:600">Analyze Reviews</h1>
+          </div>
+
+          <div class="seg" role="tablist" style="margin-top:20px">
+            <button type="button" class="on" id="tab-single" role="tab" aria-selected="true">Single review</button>
+            <button type="button" id="tab-multiple" role="tab" aria-selected="false">Multiple reviews</button>
+          </div>
+
+          <!-- SINGLE REVIEW SUB-VIEW -->
+          <div id="single-view-wrap" style="display:flex;flex-direction:column;gap:22px;margin-top:22px">
+            <section class="row" id="single-top-row">
+              <div class="card" id="single-input-card">
+                <div style="margin-bottom:10px">
+                  <label for="single-review-text" style="font-size:13px;font-weight:500;margin:0;display:block">Paste a review</label>
+                </div>
+                <textarea id="single-review-text" rows="7" style="width:100%;box-sizing:border-box;border:1px solid #e5e7ef;border-radius:10px;padding:14px;font:13px/1.6 Inter,sans-serif;color:#1a1d3a;resize:vertical" placeholder="Paste an English product review here..."></textarea>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px;flex-wrap:wrap">
+                  <span class="muted" id="single-word-count">0 words · Reviews under 5 or over 300 words are not scored</span>
+                  <div style="display:flex;gap:8px">
+                    <button class="btn" id="single-clear-btn" type="button">Clear</button>
+                    <button class="btn p" id="single-analyze-btn" type="button">Analyze review</button>
+                  </div>
+                </div>
+                <span id="single-input-error" class="error-text" role="alert" style="color:#b8442f;font-size:12px;display:block;margin-top:8px"></span>
+              </div>
+
+              <div class="card" id="single-result-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+                  <h2 class="h2">Result</h2>
+                  <button class="btn" id="single-copy-btn" type="button" hidden style="padding:5px 10px;font-size:12px">Copy result</button>
+                </div>
+                <div id="single-result-empty" class="muted" style="margin-top:18px;line-height:1.6">Run an analysis to see the result.</div>
+                <div id="single-result-content" hidden>
+                  <div style="display:flex;align-items:center;gap:14px;margin-top:18px">
+                    <span style="font-size:36px;font-weight:700" id="single-score-val"></span>
+                    <span class="pill" id="single-pill-val"></span>
+                  </div>
+                  <div class="muted" style="margin-top:4px" id="single-threshold-val">Model Score · threshold —</div>
+                  <div id="single-scale-bar" style="position:relative;height:12px;border-radius:6px;margin-top:30px;background:#e5e7ef">
+                    <div id="single-threshold-line" style="position:absolute;left:50%;top:-6px;width:2px;height:24px;background:#6b7280;display:none"></div>
+                    <div id="single-score-pin" style="position:absolute;left:50%;top:-4px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:3px solid #0a2cf5;box-sizing:border-box;transition:left 0.3s ease"></div>
+                  </div>
+                  <div class="muted score-zones"><span id="single-zone-lo">Lower</span><span id="single-zone-bo">Borderline</span><span id="single-zone-hi">Higher</span></div>
+                  <div class="muted score-ticks" id="single-score-ticks">
+                    <span class="score-tick-edge score-tick-min">0</span>
+                    <span id="single-tick-lo" hidden></span>
+                    <span id="single-tick-thresh" class="score-tick-thresh" hidden></span>
+                    <span id="single-tick-hi" hidden></span>
+                    <span class="score-tick-edge score-tick-max">1</span>
+                  </div>
+                  <div class="muted" style="margin-top:22px;line-height:1.6">A score is a statistical estimate of machine generation, not proof. Borderline results need a manual check.</div>
+                  <div class="muted" style="margin-top:8px;font-size:12px;line-height:1.5">Evaluates resemblance to original (OR) vs AI-generated (AI) reviews.</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" id="single-verdict-card" hidden>
+              <div class="verdict-container">
+                <div class="verdict-donut-pane" id="single-donut-pane" role="img" aria-label="Review verdict chart">
+                </div>
+                <div class="verdict-table-pane">
+                  <h2 class="h2">Review Verdict</h2>
+                  <div class="wrap" style="margin-top:14px">
+                    <table class="summary-table">
+                      <thead><tr><th scope="col">Verdict</th><th scope="col">Percentage</th><th scope="col">What it means</th></tr></thead>
+                      <tbody>
+                        <tr><td><span class="swatch swatch-or" aria-hidden="true"></span><span class="pill lo">Original (OR)</span></td><td><strong style="font-size:14px" id="verdict-or-val"></strong></td><td>Resembles original, human-written reviews.</td></tr>
+                        <tr><td><span class="swatch swatch-cg" aria-hidden="true"></span><span class="pill hi">AI-generated (AI)</span></td><td><strong style="font-size:14px" id="verdict-cg-val"></strong></td><td>Resembles AI-generated reviews.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="muted" style="margin-top:12px">Percentages come from the model’s probability. They are estimates, not proof.</div>
+                </div>
+              </div>
+            </section>
+
+            <details class="card influence-card" id="single-influence-card" hidden>
+              <summary class="influence-summary">
+                <span class="influence-arrow" aria-hidden="true">▸</span>
+                <h2 class="h2 influence-title">What influenced this estimate?</h2>
+              </summary>
+              <div class="influence-body">
+                <div class="muted" style="margin:0 0 18px;line-height:1.6;max-width:900px">These words and phrases contributed most to the model’s score in each direction. Terms are grouped for readability; the frozen model keeps common words, and this display grouping does not change its score.</div>
+                <div id="single-highlighted-wrap" hidden style="background:#f8f9fc;border:1px solid #eceef3;border-radius:12px;padding:16px 18px;margin-bottom:18px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+                    <span style="font-size:13px;font-weight:600;color:#1a1d3a">Highlighted signals in your review</span>
+                    <span class="muted" style="font-size:11px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#0a2cf5;margin-right:4px"></span>Toward OR &nbsp;·&nbsp; <span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#f2705e;margin-right:4px"></span>Toward AI</span>
+                  </div>
+                  <div id="single-highlighted-text" style="font:13px/1.75 Inter,sans-serif;color:#1a1d3a;white-space:pre-wrap"></div>
+                </div>
+                <div class="row">
+                  <div style="background:#f8f9fc;border:1px solid #eceef3;border-radius:12px;padding:18px">
+                    <div style="font-size:14px;font-weight:600;padding-bottom:12px;border-bottom:1px solid #eceef3">Signals toward OR</div>
+                    <div style="font-size:11px;font-weight:600;letter-spacing:.05em;color:#6b7280;margin:16px 0 8px">CONTENT WORDS &amp; PHRASES</div>
+                    <div id="signals-or-content" style="display:flex;flex-direction:column;gap:8px"></div>
+                    <div style="font-size:11px;font-weight:600;letter-spacing:.05em;color:#6b7280;margin:16px 0 8px">COMMON WORDS RETAINED BY THE MODEL</div>
+                    <div id="signals-or-common" style="display:flex;flex-direction:column;gap:8px"></div>
+                  </div>
+                  <div style="background:#f8f9fc;border:1px solid #eceef3;border-radius:12px;padding:18px">
+                    <div style="font-size:14px;font-weight:600;padding-bottom:12px;border-bottom:1px solid #eceef3">Signals toward AI</div>
+                    <div style="font-size:11px;font-weight:600;letter-spacing:.05em;color:#6b7280;margin:16px 0 8px">CONTENT WORDS &amp; PHRASES</div>
+                    <div id="signals-cg-content" style="display:flex;flex-direction:column;gap:8px"></div>
+                    <div style="font-size:11px;font-weight:600;letter-spacing:.05em;color:#6b7280;margin:16px 0 8px">COMMON WORDS RETAINED BY THE MODEL</div>
+                    <div id="signals-cg-common" style="display:flex;flex-direction:column;gap:8px"></div>
+                  </div>
+                </div>
+                <div class="muted" style="margin-top:14px">OR = original text, AI = AI-generated text. Bar length shows relative influence, not a probability.</div>
+              </div>
+            </details>
+          </div>
+
+          <!-- MULTIPLE REVIEWS SUB-VIEW -->
+          <div id="multiple-view-wrap" style="display:none;flex-direction:column;gap:22px;margin-top:22px">
+            <section class="card" id="multiple-form-card">
+              <label for="multiple-review-text" style="display:block;font-size:13px;font-weight:500;margin:0 0 10px">Paste reviews, one per line</label>
+              <textarea id="multiple-review-text" rows="7" style="width:100%;box-sizing:border-box;border:1px solid #e5e7ef;border-radius:10px;padding:14px;font:13px/1.8 Inter,sans-serif;color:#1a1d3a;resize:vertical" placeholder="Paste reviews, one per line..."></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px;flex-wrap:wrap">
+                <span class="muted" id="multiple-meta">0 reviews detected · up to 500 reviews · each review 5 to 300 words</span>
+                <span style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="multiple-dedup-checkbox" checked style="width:16px;height:16px;accent-color:#0a2cf5">Remove duplicates</label>
+                  <button class="btn" id="multiple-clear-btn" type="button">Clear</button>
+                  <button class="btn p" id="multiple-analyze-btn" type="button">Analyze reviews</button>
+                </span>
+              </div>
+              <span id="multiple-input-error" class="error-text" role="alert" style="color:#b8442f;font-size:12px;display:block;margin-top:8px"></span>
+            </section>
+
+            <section class="kpis" id="multiple-kpis" hidden>
+              <div class="card kpi">
+                <div class="ico" style="background:#e8ecff"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a2cf5" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></div>
+                <div>
+                  <div class="muted">Reviews analyzed</div>
+                  <div class="big" id="multiple-kpi-analyzed">0</div>
+                  <div class="muted" id="multiple-kpi-duplicates">0 duplicates removed</div>
+                </div>
+              </div>
+              <div class="card kpi">
+                <div class="ico" style="background:#fdeee9"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2705e" stroke-width="1.8" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"/></svg></div>
+                <div>
+                  <div class="muted">Mean Model Score</div>
+                  <div class="big" id="multiple-kpi-mean">-</div>
+                  <div class="muted" id="multiple-kpi-threshold">Threshold —</div>
+                </div>
+              </div>
+              <div class="card kpi">
+                <div class="ico" style="background:#f6e9fd"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9b4dd8" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg></div>
+                <div>
+                  <div class="muted">Higher score</div>
+                  <div class="big" id="multiple-kpi-higher">-</div>
+                  <div class="muted" id="multiple-kpi-higher-pct"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" id="multiple-verdict-card" hidden>
+              <div class="verdict-container">
+                <div class="verdict-donut-pane" id="multiple-donut-pane" role="img" aria-label="Batch breakdown chart">
+                </div>
+                <div class="verdict-table-pane">
+                  <h2 class="h2">Batch Verdict</h2>
+                  <div class="wrap" style="margin-top:14px">
+                    <table class="summary-table">
+                      <thead><tr><th scope="col">Classification</th><th scope="col">Reviews</th><th scope="col">%</th><th scope="col">What it means</th></tr></thead>
+                      <tbody>
+                        <tr><td><span class="swatch swatch-lo" aria-hidden="true"></span><span class="pill lo">Lower</span></td><td><strong id="multiple-verdict-lo-count">-</strong></td><td><strong id="multiple-verdict-lo-pct">-</strong></td><td id="multiple-verdict-lo-desc">Resembles original reviews.</td></tr>
+                        <tr><td><span class="swatch swatch-bo" aria-hidden="true"></span><span class="pill bo">Borderline</span></td><td><strong id="multiple-verdict-bo-count">-</strong></td><td><strong id="multiple-verdict-bo-pct">-</strong></td><td id="multiple-verdict-bo-desc">Borderline zone. Check manually.</td></tr>
+                        <tr><td><span class="swatch swatch-hi" aria-hidden="true"></span><span class="pill hi">Higher</span></td><td><strong id="multiple-verdict-hi-count">-</strong></td><td><strong id="multiple-verdict-hi-pct">-</strong></td><td id="multiple-verdict-hi-desc">Resembles AI-generated.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="muted" style="margin-top:12px">Percentages are shares of the reviews analyzed. They are estimates, not proof.</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" id="multiple-histogram-card" hidden>
+              <h2 class="h2">Score Distribution</h2>
+              <div class="wrap">
+                <svg id="multiple-histogram-svg" viewBox="0 0 720 270" width="100%" style="min-width:520px;margin-top:10px" role="img" aria-label="Score Distribution Histogram">
+                </svg>
+              </div>
+            </section>
+
+            <section class="row" id="multiple-tables-row" hidden>
+              <section class="card" id="multiple-results-card" hidden>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                  <h2 class="h2">Review Results</h2>
+                  <button class="btn" id="multiple-export-csv-btn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Export CSV</button>
+                </div>
+                <div class="seg" id="multiple-filter-seg" style="margin-top:16px">
+                  <button type="button" class="on" data-filter="all" id="btn-filter-all">All</button>
+                  <button type="button" data-filter="lower" id="btn-filter-lo">Lower</button>
+                  <button type="button" data-filter="borderline" id="btn-filter-bo">Borderline</button>
+                  <button type="button" data-filter="higher" id="btn-filter-hi">Higher</button>
+                </div>
+                <div class="wrap results-table-wrap" style="margin-top:10px">
+                  <table id="multiple-results-table" class="results-table-dense">
+                    <thead>
+                      <tr>
+                        <th scope="col" class="th-sortable" data-sort="index" tabindex="0" role="columnheader" aria-sort="ascending"># <span id="mult-sort-index-ind" class="sort-indicator" aria-hidden="true">↑</span></th>
+                        <th scope="col">Review</th>
+                        <th scope="col" class="th-sortable" data-sort="score" tabindex="0" role="columnheader" aria-sort="none">Model Score <span id="mult-sort-score-ind" class="sort-indicator" aria-hidden="true">↕</span></th>
+                        <th scope="col" class="th-sortable" data-sort="or" tabindex="0" role="columnheader" aria-sort="none">OR % <span id="mult-sort-or-ind" class="sort-indicator" aria-hidden="true">↕</span></th>
+                        <th scope="col" class="th-sortable" data-sort="cg" tabindex="0" role="columnheader" aria-sort="none">AI % <span id="mult-sort-cg-ind" class="sort-indicator" aria-hidden="true">↕</span></th>
+                        <th scope="col" class="th-sortable" data-sort="class" tabindex="0" role="columnheader" aria-sort="none">Classification <span id="mult-sort-class-ind" class="sort-indicator" aria-hidden="true">↕</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="multiple-results-tbody"></tbody>
+                  </table>
+                </div>
+                <div class="muted" style="margin-top:12px">OR and AI percentages come from the model’s probability. They are estimates, not proof.</div>
+                <div class="muted" style="margin-top:6px;font-size:12px;line-height:1.5">Evaluates resemblance to original (OR) vs AI-generated (AI) reviews.</div>
+              </section>
+
+              <div class="card" id="multiple-highest-scoring-card">
+                <h2 class="h2">Highest-Scoring Reviews</h2>
+                <div id="multiple-highest-scoring-list" style="margin-top:6px">
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="card" id="home-overview-card" style="margin-top:22px">
+            <h2 class="h2">How FahsReview Works</h2>
+            <p class="muted" style="margin-top:10px;line-height:1.65">
+              FahsReview is a free AI review detector for English product reviews. It scores text between 0 and 1 to estimate whether a review resembles human-written original reviews (OR) or AI-generated reviews (AI), and highlights the words and phrases that influenced the score.
+            </p>
+            <p class="muted" style="margin-top:8px;line-height:1.65">
+              You can check a single review (5 to 300 words), paste multiple reviews at once, or upload a CSV file of up to 500 reviews (max 2 MiB) to inspect behavioral signals such as repeated templates, duplicate phrasing, and review bursts. Read more on <a href="/about" style="color:#0a2cf5;font-weight:500">About the Model</a>.
+            </p>
+          </section>
+        </div>
+
+        <!-- ==========================================
+             RESTORED CSV BATCH VIEW (#batch / #csv-batch)
+             ========================================== -->
+        <section id="csv-batch-section" class="csv-batch-section" hidden>
+          <div>
+            <div style="font-size:12px;color:#6b7280">FahsReview / <span style="color:#0a2cf5">Upload CSV</span></div>
+            <h2 style="margin:10px 0 0;font-size:22px;font-weight:600">Batch Analysis</h2>
+          </div>
+          <form id="csv-batch-form" novalidate style="margin-top:20px">
+            <div class="card">
+              <div id="file-drop-zone" class="file-drop-zone">
+                <svg class="file-drop-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <input type="file" id="csv-file-input" class="file-input-hidden visually-hidden" accept=".csv,text/csv" aria-label="Upload CSV file">
+                <p class="file-drop-text">Drag &amp; drop a CSV file here, or <button type="button" id="browse-btn" class="btn">Choose file</button></p>
+                <p class="file-drop-sub" id="file-drop-sub">Supported format: .csv (up to 2 MB, max 500 reviews)</p>
+                <div id="file-selected-info" class="file-selected-info" hidden style="display:flex;align-items:center;gap:12px;margin-top:8px">
+                  <span class="file-name-badge" id="file-name-badge" style="font-weight:600;font-size:13px;color:#1a1d3a"></span>
+                  <button type="button" id="remove-file-btn" class="btn" style="padding:6px 12px;font-size:12px;color:#b8442f;border-color:#fca5a5" hidden>✕ Remove file</button>
+                  <button type="button" id="toggle-csv-preview-btn" class="btn" style="padding:6px 12px;font-size:12px;display:none">⚙ Edit column / preview</button>
+                </div>
+              </div>
+              <div class="csv-batch-actions" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+                <button type="submit" id="csv-submit-btn" class="btn p" disabled>Select a CSV file &rarr;</button>
+                <button type="button" id="download-sample-csv-btn" class="btn">Download sample CSV</button>
+                <button type="button" id="cancel-batch-btn" class="btn btn-secondary" hidden>Cancel</button>
+              </div>
+              <span id="csv-error-message" class="error-text" role="alert" style="color:#b8442f;font-size:12px;display:block;margin-top:8px"></span>
+            </div>
+          </form>
+
+          <div id="csv-preview-container" class="csv-preview-card" hidden style="margin-top:22px">
+            <div class="card">
+              <h2 class="h2">Batch Preview</h2>
+              <div class="kpis" style="margin-top:14px">
+                <div class="card kpi"><div><div class="muted">Total rows</div><div class="big" id="preview-total-rows">0</div></div></div>
+                <div class="card kpi"><div><div class="muted">Valid reviews</div><div class="big" id="preview-valid-rows">0</div></div></div>
+                <div class="card kpi"><div><div class="muted">Excluded rows</div><div class="big" id="preview-excluded-rows">0</div></div></div>
+              </div>
+              <div id="csv-column-config" style="margin-top:20px;border-top:1px solid #eceef3;padding-top:16px">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <label for="csv-column-select" style="font-size:13px;font-weight:600">Review column:</label>
+                    <select id="csv-column-select" style="border:1px solid #e5e7ef;border-radius:8px;padding:8px 12px;font:13px Inter,sans-serif;background:#fff;color:#1a1d3a;min-width:200px">
+                    </select>
+                    <span id="csv-column-status-badge" class="pill" style="font-size:11px;display:none"></span>
+                  </div>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+                    <input type="checkbox" id="csv-header-toggle" checked style="width:16px;height:16px;accent-color:#0a2cf5">
+                    First row is a header
+                  </label>
+                </div>
+                <div id="csv-detected-signals-info" class="muted"></div>
+                <div id="csv-column-preview-wrap" style="margin-top:14px" hidden>
+                  <div class="muted" style="font-size:12px;margin-bottom:6px">Data preview (first 3 rows):</div>
+                  <div class="wrap" style="max-height:160px;overflow:auto">
+                    <table id="csv-column-preview-table" class="results-table-dense">
+                      <thead id="csv-column-preview-thead"></thead>
+                      <tbody id="csv-column-preview-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="batch-results-container" class="batch-results-container" hidden style="margin-top:22px;display:flex;flex-direction:column;gap:22px">
+            <section class="kpis" id="batch-kpis">
+              <div class="card kpi">
+                <div class="ico" style="background:#e8ecff"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a2cf5" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></div>
+                <div>
+                  <div class="muted">Reviews analyzed</div>
+                  <div class="big" id="batch-kpi-analyzed">0</div>
+                  <div class="muted" id="batch-kpi-duplicates">0 duplicates removed</div>
+                </div>
+              </div>
+              <div class="card kpi">
+                <div class="ico" style="background:#fdeee9"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2705e" stroke-width="1.8" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"/></svg></div>
+                <div>
+                  <div class="muted">Mean Model Score</div>
+                  <div class="big" id="batch-kpi-mean">-</div>
+                  <div class="muted" id="batch-kpi-threshold">Threshold —</div>
+                </div>
+              </div>
+              <div class="card kpi">
+                <div class="ico" style="background:#f6e9fd"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9b4dd8" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg></div>
+                <div>
+                  <div class="muted">Higher score</div>
+                  <div class="big" id="batch-kpi-higher">-</div>
+                  <div class="muted" id="batch-kpi-higher-pct"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="row" id="batch-charts-row">
+              <div class="card">
+                <h2 class="h2">Score Distribution</h2>
+                <div class="wrap">
+                  <svg id="batch-histogram-svg" viewBox="0 0 720 270" width="100%" style="min-width:520px;margin-top:10px" role="img" aria-label="Score Distribution Histogram">
+                  </svg>
+                </div>
+              </div>
+
+              <div class="card">
+                <h2 class="h2">Classification</h2>
+                <div style="display:flex;justify-content:center;margin-top:26px">
+                  <div id="batch-donut" style="position:relative;width:170px;height:170px;border-radius:50%;background:#eeeeee" role="img" aria-label="Classification donut">
+                    <div style="position:absolute;inset:28px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                      <span style="font-size:26px;font-weight:700" id="batch-donut-center-count">0</span>
+                      <span class="muted">reviews</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="leg" id="batch-donut-legend">
+                  <span><i class="dot" style="background:#0a2cf5"></i>Lower · <span id="batch-donut-lo">0 (0%)</span></span>
+                  <span><i class="dot" style="background:#9ca3af"></i>Borderline · <span id="batch-donut-bo">0 (0%)</span></span>
+                  <span><i class="dot" style="background:#f2705e"></i>Higher · <span id="batch-donut-hi">0 (0%)</span></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" id="batch-behavioral-signals-card" hidden>
+              <h2 class="h2">Behavioral Patterns</h2>
+              <p class="muted" id="behavioral-signals-limitation">A missing pattern does not mean the reviews are genuine. Near-copy detection finds copied or templated text and can miss reworded reviews.</p>
+              <p class="muted" id="behavioral-signals-disclaimer" hidden></p>
+              <p class="muted" id="behavioral-signals-unavailable" hidden></p>
+              <div id="behavioral-signals-rows"></div>
+              <div id="behavioral-signals-details"></div>
+            </section>
+
+            <section class="row" id="batch-tables-row">
+              <div class="card" id="batch-results-table-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                  <h2 class="h2">Review Results</h2>
+                  <button class="btn" id="export-csv-btn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Export CSV</button>
+                </div>
+                <div class="seg" id="batch-filter-seg" style="margin-top:16px">
+                  <button type="button" class="on" data-filter="all" id="batch-filter-all">All</button>
+                  <button type="button" data-filter="lower" id="batch-filter-lo">Lower</button>
+                  <button type="button" data-filter="borderline" id="batch-filter-bo">Borderline</button>
+                  <button type="button" data-filter="higher" id="batch-filter-hi">Higher</button>
+                </div>
+                <div class="wrap results-table-wrap" style="margin-top:10px">
+                  <table id="batch-results-table" class="results-table-dense">
+                    <thead>
+                      <tr>
+                        <th scope="col" class="th-sortable" data-sort="index" tabindex="0" role="columnheader" aria-sort="none"># <span id="batch-sort-index-ind" class="sort-indicator" aria-hidden="true">↕</span></th>
+                        <th scope="col">Review</th>
+                        <th scope="col" class="th-sortable" data-sort="score" tabindex="0" role="columnheader" aria-sort="descending">Model Score <span id="batch-sort-score-ind" class="sort-indicator" aria-hidden="true">↓</span></th>
+                        <th scope="col" class="th-sortable" data-sort="or" tabindex="0" role="columnheader" aria-sort="none">OR % <span id="batch-sort-or-ind" class="sort-indicator" aria-hidden="true">↕</span></th>
+                        <th scope="col" class="th-sortable" data-sort="cg" tabindex="0" role="columnheader" aria-sort="none">AI % <span id="batch-sort-cg-ind" class="sort-indicator" aria-hidden="true">↕</span></th>
+                        <th scope="col" class="th-sortable" data-sort="classification" tabindex="0" role="columnheader" aria-sort="none">Classification <span id="batch-sort-class-ind" class="sort-indicator" aria-hidden="true">↕</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="batch-results-tbody"></tbody>
+                  </table>
+                </div>
+                <div id="batch-pagination-controls" style="display:none;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px">
+                  <span class="muted" id="batch-pagination-info">Showing 0 of 0</span>
+                  <span style="display:flex;gap:8px">
+                    <button class="btn" type="button" id="batch-prev-btn" style="padding:8px 14px" disabled>Previous</button>
+                    <button class="btn" type="button" id="batch-next-btn" style="padding:8px 14px" disabled>Next</button>
+                  </span>
+                </div>
+                <div class="muted" style="margin-top:12px" hidden>Scores estimate machine generation; they are statistical estimates, not proof.</div>
+              </div>
+
+              <div class="card" id="batch-highest-scoring-card">
+                <h2 class="h2">Highest-Scoring Reviews</h2>
+                <div id="batch-highest-scoring-list" style="margin-top:6px">
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             AUDIT HISTORY VIEW (#history)
+             ========================================== -->
+        <section id="history-section" class="history-section" hidden>
+          <div>
+            <div style="font-size:12px;color:#6b7280">FahsReview / <span style="color:#0a2cf5">Audit History</span></div>
+            <h2 style="margin:10px 0 0;font-size:22px;font-weight:600">Audit History</h2>
+          </div>
+          <section class="kpis" id="history-kpis" style="margin-top:20px">
+            <div class="card kpi">
+              <div class="ico" style="background:#e8ecff">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a2cf5" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+              </div>
+              <div>
+                <div class="muted">Audits saved</div>
+                <div class="big" id="history-kpi-saved">0</div>
+                <div class="muted">In this browser</div>
+              </div>
+            </div>
+            <div class="card kpi">
+              <div class="ico" style="background:#fdeee9">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2705e" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>
+              </div>
+              <div>
+                <div class="muted">Reviews audited</div>
+                <div class="big" id="history-kpi-reviews">0</div>
+                <div class="muted">Across all audits</div>
+              </div>
+            </div>
+            <div class="card kpi">
+              <div class="ico" style="background:#f6e9fd">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9b4dd8" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+              </div>
+              <div>
+                <div class="muted">Last audit</div>
+                <div class="big" id="history-kpi-last-date">-</div>
+                <div class="muted" id="history-kpi-last-desc">-</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" style="margin-top:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+              <h2 class="h2">Saved Audits</h2>
+              <button class="btn" id="clear-history-btn" type="button">Clear history</button>
+            </div>
+            <div class="wrap" style="margin-top:14px">
+              <table id="history-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Reviews</th>
+                    <th>Lower</th>
+                    <th>Borderline</th>
+                    <th>Higher</th>
+                    <th>Mean Score</th>
+                    <th>Model</th>
+                    <th><span class="muted">Action</span></th>
+                  </tr>
+                </thead>
+                <tbody id="history-list"></tbody>
+              </table>
+            </div>
+            <div class="muted" style="margin-top:12px">Stored in this browser only. Review text is never saved.</div>
+          </section>
+        </section>
+
+      </main>
+    </div>
+  </div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+</body>
+</html>

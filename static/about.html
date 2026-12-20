@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="About Fahs Review — How our machine-generated review detection model and behavioral signals work.">
+  <meta name="application-name" content="Fahs Review">
+  <link rel="canonical" href="https://reviewsignal-ai-fahsreview.hf.space/about">
+  <meta property="og:site_name" content="Fahs Review">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reviewsignal-ai-fahsreview.hf.space/about">
+  <meta property="og:title" content="About the Model · Fahs Review">
+  <meta property="og:description" content="About Fahs Review — How our machine-generated review detection model and behavioral signals work.">
+  <meta property="og:image" content="https://reviewsignal-ai-fahsreview.hf.space/static/icons/favicon-192x192.png">
+  <title>About the Model · FahsReview</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/static/icons/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/icons/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/favicon-192x192.png">
+  <link rel="icon" type="image/svg+xml" href="/static/icons/logo.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/static/site.webmanifest">
+  <link rel="stylesheet" href="/static/styles.css?v=20261216_score_scale">
+  <style>
+    @keyframes aboutCardIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .card {
+      animation: aboutCardIn 0.25s cubic-bezier(0, 0, 0.2, 1) backwards;
+    }
+    .kpis .card:nth-child(1) { animation-delay: 0.00s; }
+    .kpis .card:nth-child(2) { animation-delay: 0.03s; }
+    .kpis .card:nth-child(3) { animation-delay: 0.06s; }
+    .row .card:nth-child(1)  { animation-delay: 0.09s; }
+    .row .card:nth-child(2)  { animation-delay: 0.12s; }
+    main > .card             { animation-delay: 0.15s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        animation: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+  <script src="/static/vendor/gsap/gsap.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="side" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-top">
+        <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-0.02em;padding-left:8px">
+          <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 6h26a4 4 0 014 4v14a4 4 0 01-4 4H18l-7 6v-6H6a4 4 0 01-4-4V10a4 4 0 014-4z" fill="#0a2cf5"/><rect x="8" y="12" width="18" height="2.8" rx="1.4" fill="#fff"/><rect x="8" y="18" width="11" height="2.8" rx="1.4" fill="#fff"/><circle cx="32" cy="28" r="9" fill="#fff" stroke="#f2705e" stroke-width="3.4"/><path d="M38.5 34.5L45 41" stroke="#f2705e" stroke-width="3.6" stroke-linecap="round"/></svg>
+          FahsReview
+        </div>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu" style="display:none">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="lbl">MAIN MENU</div>
+      <a class="nav" href="/#analyze">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1d3a" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>
+        Analyze Reviews
+      </a>
+      <a class="nav" href="/#batch">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1d3a" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+        Upload CSV
+      </a>
+      <a class="nav" href="/#history">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1d3a" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        Audit History
+      </a>
+      <div class="lbl" style="margin-top:34px">INFO</div>
+      <a class="nav on" href="/about" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1d3a" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.5"/></svg>
+        About the Model
+      </a>
+    </aside>
+
+    <div style="min-width:0;display:flex;flex-direction:column">
+      <header class="mobile-header" aria-label="Mobile navigation header" style="display:none">
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="mobile-brand">
+          <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 6h26a4 4 0 014 4v14a4 4 0 01-4 4H18l-7 6v-6H6a4 4 0 01-4-4V10a4 4 0 014-4z" fill="#0a2cf5"/><rect x="8" y="12" width="18" height="2.8" rx="1.4" fill="#fff"/><rect x="8" y="18" width="11" height="2.8" rx="1.4" fill="#fff"/><circle cx="32" cy="28" r="9" fill="#fff" stroke="#f2705e" stroke-width="3.4"/><path d="M38.5 34.5L45 41" stroke="#f2705e" stroke-width="3.6" stroke-linecap="round"/></svg>
+          <span>FahsReview</span>
+        </div>
+      </header>
+      <main class="main" id="main-content">
+        <div>
+          <div style="font-size:12px;color:#6b7280">FahsReview / <span style="color:#0a2cf5">About the Model</span></div>
+          <h1 style="margin:10px 0 0;font-size:22px;font-weight:600">About the Model</h1>
+        </div>
+
+        <section class="kpis">
+          <div class="card kpi">
+            <div class="ico" style="background:#e8ecff">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a2cf5" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>
+            </div>
+            <div>
+              <div class="muted">Dataset reviews</div>
+              <div class="big">50,000</div>
+              <div class="muted">40k train · 8k val · 2k test</div>
+            </div>
+          </div>
+          <div class="card kpi">
+            <div class="ico" style="background:#fdeee9">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2705e" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+            </div>
+            <div>
+              <div class="muted">Decision threshold</div>
+              <div class="big">0.49</div>
+              <div class="muted">Scores ≥ 0.49 lean AI-generated</div>
+            </div>
+          </div>
+          <div class="card kpi">
+            <div class="ico" style="background:#f6e9fd">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9b4dd8" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.5"/></svg>
+            </div>
+            <div>
+              <div class="muted">Borderline band</div>
+              <div class="big">0.39 – 0.55</div>
+              <div class="muted">Uncertain zone · check manually</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="row about-model-data-row">
+          <div class="card">
+            <h2 class="h2">Model</h2>
+            <div style="margin-top:8px">
+              <div class="dr"><span>Model ID</span><span>B1 (SHA-256: 2a985401)</span></div>
+              <div class="dr"><span>Type</span><span>TF-IDF + Logistic Regression</span></div>
+              <div class="dr"><span>Features</span><span>Word (1–3) &amp; Char (3–5) n-grams</span></div>
+              <div class="dr"><span>Text variant</span><span>Near-raw</span></div>
+              <div class="dr"><span>Language</span><span>English only</span></div>
+              <div class="dr"><span>AI models covered</span><span>Training: ChatGPT, Claude, Gemini, Gemma, and an additional free open model via OpenRouter · Test: Claude, ChatGPT, Gemini</span></div>
+              <div class="dr"><span>Final test set (2,000)</span><span>Pending re-evaluation</span></div>
+              <div class="dr"><span>Validation set (8,000, optimistic)</span><span>93.6% [93.1%–94.1%] accuracy · 0.9824 [0.9801–0.9847] ROC-AUC · 92.1% [91.2%–92.9%] AI recall</span></div>
+              <div class="dr"><span>False positive rate (validation)</span><span>4.9% [4.2%–5.6%] (real flagged as AI; threshold chosen on this set)</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="h2">Data &amp; Evaluation Notes</h2>
+            <div style="margin-top:8px">
+              <div class="dr"><span>Training set</span><span>40,000 reviews (20,000 AI · 20,000 human)</span></div>
+              <div class="dr"><span>Validation set</span><span>8,000 reviews (4,000 AI · 4,000 human)</span></div>
+              <div class="dr"><span>Final test set</span><span>2,000 reviews: 1,000 Amazon Reviews 2023 + 1,000 AI (Claude, ChatGPT, Gemini)</span></div>
+              <div class="dr"><span>Kaggle Fake Reviews</span><span>20,581 in train+val (16,984 train · 3,597 val)</span></div>
+              <div class="dr"><span>Amazon Reviews 2023</span><span>15,551 human (OR) reviews, 2020–2023 (12,828 train · 2,723 val)</span></div>
+              <div class="dr"><span>Modern LLM &amp; other sources</span><span>11,868 in train+val: 10,850 AI (9,208 train · 1,642 val) · 1,018 human (980 train · 38 val)</span></div>
+              <div class="dr"><span>Data splitting</span><span>Duplicates removed across train, validation, and test sets</span></div>
+              <div class="dr"><span>Score bands</span><span>Lower (&lt;0.3875), Borderline (0.3875–0.5500), Higher (&gt;0.5500)</span></div>
+              <div class="dr"><span>How to read bands</span><span>Lower = low AI score (not proof of human) · Borderline = uncertain</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="h2">Limitations</h2>
+          <p style="margin:10px 0 14px;font-size:13px;line-height:1.6;color:#4b5563">
+            Model <strong>B1</strong> (SHA-256 prefix <code>2a985401</code>) was trained on 40,000 reviews from Kaggle Fake Reviews, Amazon Reviews 2023, and Modern LLMs (ChatGPT, Claude, Gemini, Gemma, and an additional free open model via OpenRouter), and evaluated on the validation set (8,000 reviews). The <code>Final test set</code> (2,000 reviews) has not been re-evaluated for this model version; figures shown in earlier versions of this page belonged to a previous model version. Validation figures are optimistic because the decision threshold and Borderline band were chosen on the validation set. It is <strong>not</strong> a detector for AI in general, and performance on unseen generators may vary.
+          </p>
+          <ul class="l">
+            <li><strong>Validation metrics are optimistic:</strong> Decision threshold (0.49) and Borderline band (0.3875–0.55) were selected on the validation set (8,000 reviews), so validation figures are optimistic and not held-out test results. On real (OR) reviews in validation, the <code>legacy_kaggle</code> subset had a higher false-positive rate (7.2% [5.9%–8.8%], n=1,239) than the overall figure (4.9% [4.2%–5.6%]).</li>
+            <li><strong>Band labels:</strong> "Lower" does not mean "human-written"; "Borderline" means uncertain and should be reviewed manually.</li>
+            <li><strong>Source &amp; domain balance:</strong> In the training and validation splits, the Amazon Reviews 2023 source contains only human (OR) reviews (12,828 train · 2,723 val), while the modern LLM/other group is mostly AI-generated (9,208 AI vs. 980 human in train; 1,642 AI vs. 38 human in validation). Because class and source overlap, the model may partly learn source or domain style rather than only AI vs. human writing. A Lower result is not proof that a review is human-written.</li>
+            <li><strong>Domain &amp; style shift:</strong> While B1 incorporates 2020–2023 Amazon real reviews alongside pre-2013 reviews, a genuine review written in an unusually polished or generic style can still be flagged as AI.</li>
+            <li><strong>English only:</strong> Trained and evaluated exclusively on English reviews.</li>
+            <li><strong>Length &amp; comparability:</strong> Performance on very short vs. long reviews may vary, and earlier pre-deduplication benchmarks are not comparable with the current deduplicated splits.</li>
+            <li><strong>Base-rate precision:</strong> Real-world precision depends on how common AI-generated reviews are in actual use.</li>
+            <li><strong>Behavioral signals &amp; privacy:</strong> Near-copy matches, posting bursts, and repeated reviewer IDs in CSV uploads never alter the model score, and optional columns are never stored or logged.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+  <script src="/static/csv-utils.js"></script>
+  <script src="/static/about.js"></script>
+</body>
+</html>

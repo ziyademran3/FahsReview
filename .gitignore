@@ -1,0 +1,38 @@
+# Dataset files (not distributed in this repository)
+data/
+data/v5/
+data/v6/
+data/v7/
+data/v8/
+data/raw/
+data/processed/
+data/exploratory/
+data/ai_generated.csv
+data/amazon_2023_extra.csv
+data/splits/
+data/eval/
+reports/manual_examples.csv
+
+# Runtime and model artifacts
+.venv/
+venv/
+wheelhouse/
+models/*
+!models/b1_v8.joblib
+!models/fake_review_detector.joblib
+!models/tokenizers/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+_archive/
+
+# Local environments and agent tooling
+.venv_old/
+.agents/
+.codex/
+skills-lock.json
+*.zip
+

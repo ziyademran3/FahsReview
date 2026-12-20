@@ -1,0 +1,19 @@
+{
+  "model_name": "B1",
+  "frozen_date": "2026-12-16",
+  "variant": "near_raw",
+  "model_family": "word_char_tfidf_logreg",
+  "C": 5.0,
+  "modern_sample_weight": 3.0,
+  "ngram_range": "(1, 3)",
+  "char_ngram_range": "(3, 5)",
+  "max_features": 80000,
+  "char_max_features": 80000,
+  "min_df": 2,
+  "max_iter": 1000,
+  "random_state": 42,
+  "selected_threshold": 0.49,
+  "model_sha256": "2a9854018b77106957af568967c218c629d08180028c3c3ec7602cd9da69934d",
+  "model_path": "models\\b1_v8.joblib",
+  "selection_data": "val_v8 (8,000 balanced reviews from 50k dataset)"
+}

@@ -1,0 +1,267 @@
+[
+  {
+    "id": "near_copies_flagged",
+    "signal": "near_copies",
+    "expected_prefix": "Pattern found:",
+    "response": {
+      "status": "flagged",
+      "name": "near-copies / templated text",
+      "description": "Clusters of reviews sharing near-identical or templated text patterns that may suggest manipulation, human review needed.",
+      "cutoff": 0.79,
+      "eligible_reviews_count": 12,
+      "clusters_count": 1,
+      "clusters": [
+        {
+          "member_count": 2,
+          "lowest_similarity": 0.8386,
+          "highest_similarity": 0.8386,
+          "row_numbers": [
+            11,
+            12
+          ],
+          "sample_texts": [
+            "I received this complimentary product in exchange for my honest evaluation and feedback.",
+            "I received this complimentary product in exchange for my honest evaluation and review."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "near_copies_fewer_than_10",
+    "signal": "near_copies",
+    "expected_prefix": "Not enough data:",
+    "response": {
+      "status": "hidden",
+      "name": "near-copies / templated text",
+      "reason": "Fewer than 10 eligible reviews with at least 8 words and 5 content words (found 0)",
+      "eligible_reviews_count": 0,
+      "clusters_count": 0,
+      "clusters": []
+    }
+  },
+  {
+    "id": "near_copies_no_pattern",
+    "signal": "near_copies",
+    "expected_prefix": "Checked: no pattern found",
+    "response": {
+      "status": "hidden",
+      "name": "near-copies / templated text",
+      "reason": "No review pairs found with pairwise similarity >= 0.79",
+      "eligible_reviews_count": 12,
+      "clusters_count": 0,
+      "clusters": []
+    }
+  },
+  {
+    "id": "posting_bursts_flagged",
+    "signal": "posting_bursts",
+    "expected_prefix": "Pattern found:",
+    "response": {
+      "status": "flagged",
+      "name": "posting bursts",
+      "description": "Unusual volume spikes in short time spans that may suggest coordinated posting activity, human review needed.",
+      "dated_reviews_count": 32,
+      "span_days": 38,
+      "bursts_count": 1,
+      "bursts": [
+        {
+          "start_date": "2024-01-19",
+          "end_date": "2024-01-23",
+          "review_count": 15,
+          "expected_count": 4.2,
+          "burst_ratio": 3.56,
+          "row_numbers": [
+            10,
+            11,
+            12,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "posting_bursts_no_column",
+    "signal": "posting_bursts",
+    "expected_prefix": "Not checked: no date column detected",
+    "response": {
+      "status": "hidden",
+      "name": "posting bursts",
+      "reason": "No date column provided",
+      "bursts_count": 0,
+      "bursts": []
+    }
+  },
+  {
+    "id": "posting_bursts_ignored_mismatch",
+    "signal": "posting_bursts",
+    "expected_prefix": "Ignored:",
+    "response": {
+      "status": "ignored",
+      "name": "posting bursts",
+      "reason": "Length of date column (3) does not match reviews count (12)",
+      "bursts_count": 0,
+      "bursts": []
+    }
+  },
+  {
+    "id": "posting_bursts_disabled_empty",
+    "signal": "posting_bursts",
+    "expected_prefix": "Not checked:",
+    "response": {
+      "status": "disabled",
+      "name": "posting bursts",
+      "reason": "No non-empty date values found in column",
+      "bursts_count": 0,
+      "bursts": []
+    }
+  },
+  {
+    "id": "posting_bursts_disabled_conflicting",
+    "signal": "posting_bursts",
+    "expected_prefix": "Not checked:",
+    "response": {
+      "status": "disabled",
+      "name": "posting bursts",
+      "reason": "Conflicting date formats in date column (both DD/MM and MM/DD detected)",
+      "bursts_count": 0,
+      "bursts": []
+    }
+  },
+  {
+    "id": "posting_bursts_disabled_ambiguous",
+    "signal": "posting_bursts",
+    "expected_prefix": "Not checked:",
+    "response": {
+      "status": "disabled",
+      "name": "posting bursts",
+      "reason": "Ambiguous date formats (cannot determine day/month order without guessing)",
+      "bursts_count": 0,
+      "bursts": []
+    }
+  },
+  {
+    "id": "posting_bursts_fewer_than_20_dated",
+    "signal": "posting_bursts",
+    "expected_prefix": "Not enough data:",
+    "response": {
+      "status": "hidden",
+      "name": "posting bursts",
+      "reason": "Guard failed: fewer than 20 dated reviews (found 10)",
+      "dated_reviews_count": 10,
+      "bursts_count": 0,
+      "bursts": []
+    }
+  },
+  {
+    "id": "posting_bursts_narrow_span",
+    "signal": "posting_bursts",
+    "expected_prefix": "Not enough data:",
+    "response": {
+      "status": "hidden",
+      "name": "posting bursts",
+      "reason": "Guard failed: total date span is 6 days (minimum required: 14 days)",
+      "dated_reviews_count": 25,
+      "span_days": 6,
+      "bursts_count": 0,
+      "bursts": []
+    }
+  },
+  {
+    "id": "posting_bursts_no_pattern",
+    "signal": "posting_bursts",
+    "expected_prefix": "Checked: no pattern found",
+    "response": {
+      "status": "hidden",
+      "name": "posting bursts",
+      "reason": "Guard failed: no 3-day window reached 9.4 reviews (>= 5 and >= 3x expected rate)",
+      "dated_reviews_count": 25,
+      "span_days": 24,
+      "bursts_count": 0,
+      "bursts": []
+    }
+  },
+  {
+    "id": "repeated_reviewers_flagged",
+    "signal": "repeated_reviewers",
+    "expected_prefix": "Pattern found:",
+    "response": {
+      "status": "flagged",
+      "name": "repeated reviewers",
+      "description": "Reviewer IDs appearing 3 or more times; patterns that may suggest manipulation, human review needed. Meaningful primarily for single-product uploads.",
+      "single_product_context_note": "Treated as meaningful primarily for reviews of a single-product upload (repeated reviews across different products are common and expected).",
+      "repeated_reviewers_count": 1,
+      "repeated_reviewers": [
+        {
+          "reviewer_id": "USR_A",
+          "count": 3,
+          "row_numbers": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "repeated_reviewers_no_column",
+    "signal": "repeated_reviewers",
+    "expected_prefix": "Not checked: no reviewer ID column detected",
+    "response": {
+      "status": "hidden",
+      "name": "repeated reviewers",
+      "reason": "No reviewer ID column provided",
+      "repeated_reviewers_count": 0,
+      "repeated_reviewers": []
+    }
+  },
+  {
+    "id": "repeated_reviewers_ignored_mismatch",
+    "signal": "repeated_reviewers",
+    "expected_prefix": "Ignored:",
+    "response": {
+      "status": "ignored",
+      "name": "repeated reviewers",
+      "reason": "Length of reviewer column (2) does not match reviews count (12)",
+      "repeated_reviewers_count": 0,
+      "repeated_reviewers": []
+    }
+  },
+  {
+    "id": "repeated_reviewers_all_placeholders",
+    "signal": "repeated_reviewers",
+    "expected_prefix": "Not checked: no usable reviewer IDs",
+    "response": {
+      "status": "hidden",
+      "name": "repeated reviewers",
+      "reason": "No usable reviewer IDs (all empty or placeholders)",
+      "repeated_reviewers_count": 0,
+      "repeated_reviewers": []
+    }
+  },
+  {
+    "id": "repeated_reviewers_no_pattern",
+    "signal": "repeated_reviewers",
+    "expected_prefix": "Checked: no pattern found",
+    "response": {
+      "status": "hidden",
+      "name": "repeated reviewers",
+      "reason": "No reviewer IDs appeared 3 or more times (excluding placeholders)",
+      "repeated_reviewers_count": 0,
+      "repeated_reviewers": []
+    }
+  }
+]

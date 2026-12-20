@@ -1,0 +1,5 @@
+#,Review,Model Score,Original (OR),AI-generated (AI),Classification
+1,"The screen is too slow and battery drains fast.",0.17,83%,17%,lower
+2,"Great device, ""totally recommended"" by friends!",0.41,59%,41%,borderline
+3,"Excellent build quality with reliable features.",0.82,18%,82%,higher
+4,"Another review, with comma, and special characters: $100 & 50%.",0.28,72%,28%,borderline
