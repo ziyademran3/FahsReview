@@ -45,12 +45,28 @@ CSP_REPORT_ONLY = (
     "base-uri 'self'; "
     "form-action 'self'"
 )
-SECURITY_HEADERS = [
-    (b"x-content-type-options", b"nosniff"),
-    (b"x-frame-options", b"DENY"),
-    (b"referrer-policy", b"strict-origin-when-cross-origin"),
-    (b"content-security-policy-report-only", CSP_REPORT_ONLY.encode("ascii")),
-]
+FRAME_ANCESTORS_POLICY = "frame-ancestors 'self' https://huggingface.co https://*.huggingface.co"
+
+
+def _env_flag_enabled(name: str) -> bool:
+    return os.environ.get(name, "") == "1"
+
+
+def build_security_headers(frame_embed_hf: bool = False) -> list[tuple[bytes, bytes]]:
+    """Build security response headers for the current feature-flag settings."""
+    headers: list[tuple[bytes, bytes]] = [
+        (b"x-content-type-options", b"nosniff"),
+    ]
+    if not frame_embed_hf:
+        headers.append((b"x-frame-options", b"DENY"))
+    headers.append((b"referrer-policy", b"strict-origin-when-cross-origin"))
+    if frame_embed_hf:
+        headers.append((b"content-security-policy", FRAME_ANCESTORS_POLICY.encode("ascii")))
+    headers.append((b"content-security-policy-report-only", CSP_REPORT_ONLY.encode("ascii")))
+    return headers
+
+
+SECURITY_HEADERS = build_security_headers(frame_embed_hf=_env_flag_enabled("FRAME_EMBED_HF"))
 MAX_META_FIELD_CHARS = 100
 RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "60"))
 BATCH_RATE_LIMIT_PER_MINUTE = int(os.environ.get("BATCH_RATE_LIMIT_PER_MINUTE", "15"))
@@ -258,9 +274,19 @@ class RequestBodyTooLarge(Exception):
 class RequestBodyLimitMiddleware:
     """Reject HTTP request bodies larger than the configured byte limit."""
 
-    def __init__(self, app, max_bytes: int):
+    def __init__(
+        self,
+        app,
+        max_bytes: int,
+        security_headers: list[tuple[bytes, bytes]] | None = None,
+    ):
         self.application = app
         self.max_bytes = max_bytes
+        self.security_headers = (
+            list(security_headers)
+            if security_headers is not None
+            else build_security_headers(frame_embed_hf=_env_flag_enabled("FRAME_EMBED_HF"))
+        )
 
     @staticmethod
     def is_oversized(content_length: int, max_bytes: int) -> bool:
@@ -323,7 +349,7 @@ class RequestBodyLimitMiddleware:
             "headers": [
                 (b"content-type", b"application/json"),
                 (b"content-length", str(len(body)).encode("ascii")),
-                *SECURITY_HEADERS,
+                *self.security_headers,
             ],
         })
         await send({"type": "http.response.body", "body": body})
@@ -342,7 +368,13 @@ class ProductionGuardMiddleware:
         batch_max_per_minute: int = BATCH_RATE_LIMIT_PER_MINUTE,
         trusted_proxy_hops: int = TRUSTED_PROXY_HOPS,
         max_tracked_ips: int = MAX_TRACKED_IPS,
+        security_headers: list[tuple[bytes, bytes]] | None = None,
     ):
+        self.SECURITY_HEADERS = (
+            list(security_headers)
+            if security_headers is not None
+            else build_security_headers(frame_embed_hf=_env_flag_enabled("FRAME_EMBED_HF"))
+        )
         self.application = app
         self.max_per_minute = max_per_minute
         self.batch_max_per_minute = batch_max_per_minute

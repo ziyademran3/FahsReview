@@ -9,10 +9,12 @@ from fastapi.testclient import TestClient
 
 from src.app import (
     CSP_REPORT_ONLY,
+    FRAME_ANCESTORS_POLICY,
     MAX_REQUEST_BYTES,
     ProductionGuardMiddleware,
     RequestBodyLimitMiddleware,
     app as real_app,
+    build_security_headers,
 )
 
 EXPECTED_HEADERS = {
@@ -156,3 +158,86 @@ def test_multiple_x_forwarded_for_lines_joined_in_order():
 
     assert mw_one_hop._client_ip(scope) == "203.0.113.9"
     assert mw_two_hops._client_ip(scope) == "198.51.100.7"
+
+
+def test_build_security_headers_default_off_exact_order():
+    expected = [
+        (b"x-content-type-options", b"nosniff"),
+        (b"x-frame-options", b"DENY"),
+        (b"referrer-policy", b"strict-origin-when-cross-origin"),
+        (b"content-security-policy-report-only", CSP_REPORT_ONLY.encode("ascii")),
+    ]
+    assert build_security_headers(frame_embed_hf=False) == expected
+    assert build_security_headers() == expected
+
+
+def test_build_security_headers_frame_embed_hf_on():
+    headers = build_security_headers(frame_embed_hf=True)
+    header_map = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in headers}
+    assert "x-frame-options" not in header_map
+    assert header_map["x-content-type-options"] == "nosniff"
+    assert header_map["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert header_map["content-security-policy"] == "frame-ancestors 'self' https://huggingface.co https://*.huggingface.co"
+    assert header_map["content-security-policy"] == FRAME_ANCESTORS_POLICY
+    assert header_map["content-security-policy-report-only"] == CSP_REPORT_ONLY
+
+
+def test_frame_embed_hf_on_normal_response_via_env(monkeypatch):
+    monkeypatch.setenv("FRAME_EMBED_HF", "1")
+    inner = FastAPI()
+
+    @inner.get("/ping")
+    async def ping():
+        return {"ok": True}
+
+    inner.add_middleware(ProductionGuardMiddleware)
+    status, resp_headers, body = _run_asgi(inner, "GET", "/ping", [], [b""])
+    assert status == 200
+    assert json.loads(body) == {"ok": True}
+    assert "x-frame-options" not in resp_headers
+    assert resp_headers["x-content-type-options"] == "nosniff"
+    assert resp_headers["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert resp_headers["content-security-policy"] == "frame-ancestors 'self' https://huggingface.co https://*.huggingface.co"
+    assert resp_headers["content-security-policy-report-only"] == CSP_REPORT_ONLY
+
+
+def test_frame_embed_hf_on_body_limit_400_and_413_via_env(monkeypatch):
+    monkeypatch.setenv("FRAME_EMBED_HF", "1")
+    app = _make_echo_app(MAX_REQUEST_BYTES)
+
+    status_400, headers_400, _ = _run_asgi(
+        app, "POST", "/echo", [(b"content-length", b"bad")], [b""]
+    )
+    assert status_400 == 400
+    assert "x-frame-options" not in headers_400
+    assert headers_400["x-content-type-options"] == "nosniff"
+    assert headers_400["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert headers_400["content-security-policy"] == "frame-ancestors 'self' https://huggingface.co https://*.huggingface.co"
+    assert headers_400["content-security-policy-report-only"] == CSP_REPORT_ONLY
+
+    status_413, headers_413, _ = _run_asgi(
+        app, "POST", "/echo", [(b"content-length", str(MAX_REQUEST_BYTES + 1).encode("ascii"))], [b"x"]
+    )
+    assert status_413 == 413
+    assert "x-frame-options" not in headers_413
+    assert headers_413["x-content-type-options"] == "nosniff"
+    assert headers_413["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert headers_413["content-security-policy"] == "frame-ancestors 'self' https://huggingface.co https://*.huggingface.co"
+    assert headers_413["content-security-policy-report-only"] == CSP_REPORT_ONLY
+
+
+def test_frame_embed_hf_non_one_values_stay_off(monkeypatch):
+    for val in ("", "0", "true", "yes"):
+        monkeypatch.setenv("FRAME_EMBED_HF", val)
+        inner = FastAPI()
+
+        @inner.get("/ping")
+        async def ping():
+            return {"ok": True}
+
+        inner.add_middleware(ProductionGuardMiddleware)
+        status, resp_headers, _ = _run_asgi(inner, "GET", "/ping", [], [b""])
+        assert status == 200
+        assert resp_headers["x-frame-options"] == "DENY"
+        assert "content-security-policy" not in resp_headers
+        assert resp_headers["content-security-policy-report-only"] == CSP_REPORT_ONLY
