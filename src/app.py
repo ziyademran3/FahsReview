@@ -13,7 +13,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictStr, field_validator
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
@@ -93,6 +93,7 @@ def parse_cors_origins(raw: str | None) -> list[str]:
 
 
 PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://reviewsignal-ai-fahsreview.hf.space").rstrip("/")
+REDIRECT_TO_SITE_URL = os.environ.get("REDIRECT_TO_SITE_URL", "").strip().rstrip("/")
 CORS_ALLOW_ORIGINS = parse_cors_origins(os.environ.get("CORS_ALLOW_ORIGINS"))
 
 
@@ -576,13 +577,25 @@ STATIC_DIR = PROJECT_ROOT / "static"
 app.mount("/static", NoCacheStaticFiles(directory=STATIC_DIR), name="static")
 
 
+def _redirect_response(target_path: str) -> RedirectResponse:
+    return RedirectResponse(
+        url=f"{REDIRECT_TO_SITE_URL}{target_path}",
+        status_code=301,
+        headers={"X-Robots-Tag": "noindex, nofollow"},
+    )
+
+
 @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 def home():
+    if REDIRECT_TO_SITE_URL:
+        return _redirect_response("/")
     return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.api_route("/about", methods=["GET", "HEAD"], include_in_schema=False)
 def about():
+    if REDIRECT_TO_SITE_URL:
+        return _redirect_response("/about")
     return FileResponse(STATIC_DIR / "about.html", headers={"Cache-Control": "no-cache"})
 
 
@@ -597,12 +610,19 @@ def favicon():
 
 @app.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
 def robots_txt():
+    if REDIRECT_TO_SITE_URL:
+        return PlainTextResponse(
+            "User-agent: *\nDisallow: /\n",
+            headers={"Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex, nofollow"},
+        )
     content = f"User-agent: *\nAllow: /\nSitemap: {PUBLIC_BASE_URL}/sitemap.xml\n"
     return PlainTextResponse(content, headers={"Cache-Control": "public, max-age=3600"})
 
 
 @app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
 def sitemap_xml():
+    if REDIRECT_TO_SITE_URL:
+        return _redirect_response("/sitemap.xml")
     content = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

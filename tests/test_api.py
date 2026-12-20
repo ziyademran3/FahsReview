@@ -728,6 +728,35 @@ class ApiTests(unittest.TestCase):
             self.assertFalse((out_dir / "static" / "index.html").exists())
             self.assertFalse((out_dir / "static" / "about.html").exists())
 
+    def test_redirect_to_site_url_mode(self):
+        from unittest.mock import patch
+        from fastapi.testclient import TestClient
+        import src.app as app_mod
+
+        with patch.object(app_mod, "REDIRECT_TO_SITE_URL", "https://fahsreview.pages.dev"):
+            with TestClient(app_mod.app) as client:
+                home_resp = client.get("/", follow_redirects=False)
+                self.assertEqual(home_resp.status_code, 301)
+                self.assertEqual(home_resp.headers["location"], "https://fahsreview.pages.dev/")
+                self.assertEqual(home_resp.headers["x-robots-tag"], "noindex, nofollow")
+
+                about_resp = client.get("/about", follow_redirects=False)
+                self.assertEqual(about_resp.status_code, 301)
+                self.assertEqual(about_resp.headers["location"], "https://fahsreview.pages.dev/about")
+
+                sitemap_resp = client.get("/sitemap.xml", follow_redirects=False)
+                self.assertEqual(sitemap_resp.status_code, 301)
+                self.assertEqual(sitemap_resp.headers["location"], "https://fahsreview.pages.dev/sitemap.xml")
+
+                robots_resp = client.get("/robots.txt")
+                self.assertEqual(robots_resp.status_code, 200)
+                self.assertIn("Disallow: /", robots_resp.text)
+                self.assertEqual(robots_resp.headers["x-robots-tag"], "noindex, nofollow")
+
+                # API endpoints must keep serving normally in redirect mode.
+                config_resp = client.get("/config")
+                self.assertEqual(config_resp.status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()
