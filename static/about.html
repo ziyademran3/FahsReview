@@ -146,10 +146,10 @@
               <div class="dr"><span>Features</span><span>Word (1–3) &amp; Char (3–5) n-grams</span></div>
               <div class="dr"><span>Text variant</span><span>Near-raw</span></div>
               <div class="dr"><span>Language</span><span>English only</span></div>
-              <div class="dr"><span>AI models covered</span><span>Training: ChatGPT, Claude, Gemini, Gemma, and an additional free open model via OpenRouter · Test: Claude, ChatGPT, Gemini</span></div>
-              <div class="dr"><span>Final test set (2,000)</span><span>Pending re-evaluation</span></div>
-              <div class="dr"><span>Validation set (8,000, optimistic)</span><span>93.6% [93.1%–94.1%] accuracy · 0.9824 [0.9801–0.9847] ROC-AUC · 92.1% [91.2%–92.9%] AI recall</span></div>
-              <div class="dr"><span>False positive rate (validation)</span><span>4.9% [4.2%–5.6%] (real flagged as AI; threshold chosen on this set)</span></div>
+              <div class="dr"><span>AI models covered</span><span>Training: ChatGPT, Claude, Gemini, Gemma &amp; open LLM · Test: Claude, ChatGPT, Gemini</span></div>
+              <div class="dr"><span>Final test set (2,000)</span><span>Not yet evaluated for B1</span></div>
+              <div class="dr"><span>Validation set (8,000)</span><span>93.6% accuracy · 0.9824 ROC-AUC · 92.1% AI recall</span></div>
+              <div class="dr"><span>False positive rate (validation)</span><span>4.9% (real reviews flagged as AI)</span></div>
             </div>
           </div>
           <div class="card">
@@ -157,10 +157,10 @@
             <div style="margin-top:8px">
               <div class="dr"><span>Training set</span><span>40,000 reviews (20,000 AI · 20,000 human)</span></div>
               <div class="dr"><span>Validation set</span><span>8,000 reviews (4,000 AI · 4,000 human)</span></div>
-              <div class="dr"><span>Final test set</span><span>2,000 reviews: 1,000 Amazon Reviews 2023 + 1,000 AI (Claude, ChatGPT, Gemini)</span></div>
+              <div class="dr"><span>Final test set</span><span>2,000 reviews (1,000 human · 1,000 AI)</span></div>
               <div class="dr"><span>Kaggle Fake Reviews</span><span>20,581 in train+val (16,984 train · 3,597 val)</span></div>
               <div class="dr"><span>Amazon Reviews 2023</span><span>15,551 human (OR) reviews, 2020–2023 (12,828 train · 2,723 val)</span></div>
-              <div class="dr"><span>Modern LLM &amp; other sources</span><span>11,868 in train+val: 10,850 AI (9,208 train · 1,642 val) · 1,018 human (980 train · 38 val)</span></div>
+              <div class="dr"><span>Modern LLM &amp; other sources</span><span>11,868 in train+val (10,850 AI · 1,018 human)</span></div>
               <div class="dr"><span>Data splitting</span><span>Duplicates removed across train, validation, and test sets</span></div>
               <div class="dr"><span>Score bands</span><span>Lower (&lt;0.3875), Borderline (0.3875–0.5500), Higher (&gt;0.5500)</span></div>
               <div class="dr"><span>How to read bands</span><span>Lower = low AI score (not proof of human) · Borderline = uncertain</span></div>
@@ -171,17 +171,16 @@
         <section class="card">
           <h2 class="h2">Limitations</h2>
           <p style="margin:10px 0 14px;font-size:13px;line-height:1.6;color:#4b5563">
-            Model <strong>B1</strong> (SHA-256 prefix <code>2a985401</code>) was trained on 40,000 reviews from Kaggle Fake Reviews, Amazon Reviews 2023, and Modern LLMs (ChatGPT, Claude, Gemini, Gemma, and an additional free open model via OpenRouter), and evaluated on the validation set (8,000 reviews). The <code>Final test set</code> (2,000 reviews) has not been re-evaluated for this model version; figures shown in earlier versions of this page belonged to a previous model version. Validation figures are optimistic because the decision threshold and Borderline band were chosen on the validation set. It is <strong>not</strong> a detector for AI in general, and performance on unseen generators may vary.
+            Model <strong>B1</strong> was trained on 40,000 English reviews from Kaggle Fake Reviews, Amazon Reviews 2023, and modern LLMs (ChatGPT, Claude, Gemini, Gemma, and an open LLM). Reported scores come from the 8,000-review validation set, where the decision threshold and Borderline band were also chosen, so real-world performance may differ. This tool is an estimate, <strong>not</strong> definitive proof of whether a review is AI-generated.
           </p>
           <ul class="l">
-            <li><strong>Validation metrics are optimistic:</strong> Decision threshold (0.49) and Borderline band (0.3875–0.55) were selected on the validation set (8,000 reviews), so validation figures are optimistic and not held-out test results. On real (OR) reviews in validation, the <code>legacy_kaggle</code> subset had a higher false-positive rate (7.2% [5.9%–8.8%], n=1,239) than the overall figure (4.9% [4.2%–5.6%]).</li>
-            <li><strong>Band labels:</strong> "Lower" does not mean "human-written"; "Borderline" means uncertain and should be reviewed manually.</li>
-            <li><strong>Source &amp; domain balance:</strong> In the training and validation splits, the Amazon Reviews 2023 source contains only human (OR) reviews (12,828 train · 2,723 val), while the modern LLM/other group is mostly AI-generated (9,208 AI vs. 980 human in train; 1,642 AI vs. 38 human in validation). Because class and source overlap, the model may partly learn source or domain style rather than only AI vs. human writing. A Lower result is not proof that a review is human-written.</li>
-            <li><strong>Domain &amp; style shift:</strong> While B1 incorporates 2020–2023 Amazon real reviews alongside pre-2013 reviews, a genuine review written in an unusually polished or generic style can still be flagged as AI.</li>
+            <li><strong>Validation vs. test:</strong> The threshold (0.49) and Borderline band (0.3875–0.55) were tuned on the validation set, which can make validation metrics slightly optimistic. The 2,000-review test set has not yet been evaluated for B1.</li>
+            <li><strong>How to read results:</strong> "Lower" does not guarantee a review is human-written; "Borderline" means uncertain and should be checked manually.</li>
+            <li><strong>Source balance:</strong> Amazon Reviews 2023 contains only human reviews, while modern LLM sources are mostly AI-generated, so the model may pick up some source or style differences alongside writing patterns.</li>
+            <li><strong>Style shift:</strong> Genuine reviews written in an unusually polished or generic style can still be flagged as AI.</li>
             <li><strong>English only:</strong> Trained and evaluated exclusively on English reviews.</li>
-            <li><strong>Length &amp; comparability:</strong> Performance on very short vs. long reviews may vary, and earlier pre-deduplication benchmarks are not comparable with the current deduplicated splits.</li>
-            <li><strong>Base-rate precision:</strong> Real-world precision depends on how common AI-generated reviews are in actual use.</li>
-            <li><strong>Behavioral signals &amp; privacy:</strong> Near-copy matches, posting bursts, and repeated reviewer IDs in CSV uploads never alter the model score, and optional columns are never stored or logged.</li>
+            <li><strong>Length &amp; base rate:</strong> Accuracy can vary on very short or very long reviews, and real-world precision depends on how common AI reviews are in your dataset.</li>
+            <li><strong>Privacy &amp; signals:</strong> Behavioral signals (near-copies, posting bursts, repeated reviewer IDs) in CSV uploads never change the model score, and optional columns are never stored or logged.</li>
           </ul>
         </section>
       </main>
