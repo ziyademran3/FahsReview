@@ -9,13 +9,25 @@ app_file: app.py
 app_port: 7860
 ---
 
-# FahsReview
+# FahsReview — AI & Fake Review Detector
 
 Live app: [FahsReview on Hugging Face Spaces](https://reviewsignal-ai-fahsreview.hf.space/)
 
 Source code: [ziyademran3/FahsReview on GitHub](https://github.com/ziyademran3/FahsReview)
 
-A research demo that scores English product reviews on how closely their writing resembles original human-written reviews (OR) versus AI-generated reviews (AI/CG). It is **not** a detector of whether a human review is deceptive or proof of authorship. Read [About the Model](https://reviewsignal-ai-fahsreview.hf.space/about) and its limitations before interpreting any score.
+**FahsReview** is a free AI review detector for English product reviews. It scores text between `0` and `1` to estimate how closely a review's writing resembles original human-written reviews (**OR**) versus AI-generated / machine-generated reviews (**AI/CG**), and highlights the exact words and phrases that pushed the score in each direction. It is a statistical research demo — **not** a detector of whether a human review is deceptive or proof of authorship. Read [About the Model](https://reviewsignal-ai-fahsreview.hf.space/about) and its limitations before interpreting any score.
+
+## Key features
+
+- **Single review analysis:** Paste an English product review (5–300 words) to get a Model Score, OR/AI estimate percentages, and highlighted linguistic signals toward OR and AI.
+- **Multiple review analysis:** Paste up to 500 reviews (one per line) with optional duplicate removal, summary KPIs, classification breakdown, score distribution histogram, sorting/filtering, and CSV export.
+- **CSV batch upload & behavioral signals:** Upload a `.csv` file (up to 2 MiB, max 500 reviews) to score reviews in bulk and inspect separate heuristic behavioral patterns — near-copy/template clusters, posting bursts, and repeated reviewer IDs.
+- **Privacy-first Audit History:** Aggregate summary statistics are stored locally in your browser only; review text and optional CSV metadata (dates and reviewer IDs) are never saved or logged.
+- **Transparent scoring bands:** Every score is grouped into **Lower** (`< 0.3875`), **Borderline** (`0.3875 – 0.55`), or **Higher** (`> 0.55`) around the `0.49` decision threshold.
+
+## Who it is for
+
+E-commerce analysts, researchers, marketplace moderators, and shoppers who want a quick, transparent check for AI-generated language patterns in English product reviews — either one review at a time or across a CSV export.
 
 ## Current model
 

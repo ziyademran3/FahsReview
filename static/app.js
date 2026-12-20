@@ -1192,9 +1192,18 @@
     }
   };
 
+  const getApiBaseUrl = () => {
+    if (typeof document === "undefined" || typeof document.querySelector !== "function") {
+      return "";
+    }
+    const meta = document.querySelector('meta[name="api-base-url"]');
+    return meta && meta.content ? meta.content.trim().replace(/\/+$/, "") : "";
+  };
+  const apiUrl = (path) => `${getApiBaseUrl()}${path}`;
+
   const loadInputConfig = async () => {
     try {
-      const response = await fetch("/config");
+      const response = await fetch(apiUrl("/config"));
       if (response.ok) {
         const config = await response.json();
         for (const key of Object.keys(DEFAULT_INPUT_CONFIG)) {
@@ -1375,7 +1384,7 @@
     }
 
     try {
-      const res = await fetch("/analyze", {
+      const res = await fetch(apiUrl("/analyze"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
@@ -2116,7 +2125,7 @@
     }
 
     try {
-      const res = await fetch("/analyze-batch", {
+      const res = await fetch(apiUrl("/analyze-batch"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reviews: lines }),

@@ -35,4 +35,5 @@ _archive/
 .codex/
 skills-lock.json
 *.zip
+dist/
 

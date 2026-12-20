@@ -685,6 +685,49 @@ class ApiTests(unittest.TestCase):
             self.assertIn("<loc>https://reviewsignal-ai-fahsreview.hf.space/</loc>", sitemap_resp.text)
             self.assertIn("<loc>https://reviewsignal-ai-fahsreview.hf.space/about</loc>", sitemap_resp.text)
 
+    def test_parse_cors_origins(self):
+        from src.app import parse_cors_origins
+
+        self.assertEqual(parse_cors_origins(None), [])
+        self.assertEqual(parse_cors_origins(""), [])
+        self.assertEqual(
+            parse_cors_origins(" https://fahsreview.pages.dev/ , https://example.com "),
+            ["https://fahsreview.pages.dev", "https://example.com"],
+        )
+
+    def test_build_pages_outputs_clean_bundle(self):
+        import tempfile
+        from pathlib import Path
+
+        from scripts.build_pages import build_pages
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = build_pages(
+                output_dir=Path(tmp) / "dist",
+                site_url="https://fahsreview.pages.dev/",
+                api_base_url="https://reviewsignal-ai-fahsreview.hf.space/",
+            )
+            index_html = (out_dir / "index.html").read_text(encoding="utf-8")
+            about_html = (out_dir / "about.html").read_text(encoding="utf-8")
+            robots = (out_dir / "robots.txt").read_text(encoding="utf-8")
+            sitemap = (out_dir / "sitemap.xml").read_text(encoding="utf-8")
+            headers = (out_dir / "_headers").read_text(encoding="utf-8")
+
+            self.assertIn('<link rel="canonical" href="https://fahsreview.pages.dev/">', index_html)
+            self.assertIn(
+                '<meta name="api-base-url" content="https://reviewsignal-ai-fahsreview.hf.space">',
+                index_html,
+            )
+            self.assertIn('<link rel="canonical" href="https://fahsreview.pages.dev/about">', about_html)
+            self.assertIn("Sitemap: https://fahsreview.pages.dev/sitemap.xml", robots)
+            self.assertIn("<loc>https://fahsreview.pages.dev/</loc>", sitemap)
+            self.assertIn("<loc>https://fahsreview.pages.dev/about</loc>", sitemap)
+            self.assertNotIn("rel=\"canonical\"", headers)
+            self.assertTrue((out_dir / "favicon.ico").is_file())
+            self.assertTrue((out_dir / "static" / "app.js").is_file())
+            self.assertFalse((out_dir / "static" / "index.html").exists())
+            self.assertFalse((out_dir / "static" / "about.html").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

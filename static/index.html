@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#f5f7fb">
   <meta name="description" content="Free AI review detector for English product reviews. Spot AI-generated language patterns and behavioral signals in a single review or CSV batch.">
   <meta name="application-name" content="Fahs Review">
+  <meta name="api-base-url" content="">
   <meta name="google-site-verification" content="-nKjzFCUH0ia7O66jvQYMGx05G1eIK8PzZZU_URPWjU" />
   <link rel="canonical" href="https://reviewsignal-ai-fahsreview.hf.space/">
   <meta property="og:site_name" content="Fahs Review">
@@ -94,6 +95,9 @@
           <div>
             <div style="font-size:12px;color:#6b7280">FahsReview / <span style="color:#0a2cf5">Analyze Reviews</span></div>
             <h1 style="margin:10px 0 0;font-size:22px;font-weight:600">Analyze Reviews</h1>
+            <p class="muted" style="margin:6px 0 0;line-height:1.5;max-width:760px">
+              Free AI review detector for English product reviews. Paste a single review, check multiple reviews at once, or upload a CSV batch to estimate whether text resembles human-written (OR) or AI-generated (AI) reviews.
+            </p>
           </div>
 
           <div class="seg" role="tablist" style="margin-top:20px">
@@ -316,11 +320,52 @@
           <section class="card" id="home-overview-card" style="margin-top:22px">
             <h2 class="h2">How FahsReview Works</h2>
             <p class="muted" style="margin-top:10px;line-height:1.65">
-              FahsReview is a free AI review detector for English product reviews. It scores text between 0 and 1 to estimate whether a review resembles human-written original reviews (OR) or AI-generated reviews (AI), and highlights the words and phrases that influenced the score.
+              FahsReview is a free AI review detector for English product reviews. It uses a frozen TF-IDF + Logistic Regression model (word 1–3 and character 3–5 n-grams) trained on 40,000 English reviews to score text between 0 and 1, estimating whether a review resembles human-written original reviews (OR) or AI-generated reviews (AI). For every single review, it also highlights the words and phrases that pushed the score in each direction.
             </p>
-            <p class="muted" style="margin-top:8px;line-height:1.65">
-              You can check a single review (5 to 300 words), paste multiple reviews at once, or upload a CSV file of up to 500 reviews (max 2 MiB) to inspect behavioral signals such as repeated templates, duplicate phrasing, and review bursts. Read more on <a href="/about" style="color:#0a2cf5;font-weight:500">About the Model</a>.
+            <div class="row" style="margin-top:18px">
+              <div>
+                <h3 style="margin:0 0 8px;font-size:14px;font-weight:600;color:#1a1d3a">Three analysis modes</h3>
+                <ul class="l">
+                  <li><strong>Single review:</strong> Paste one English review (5 to 300 words) to get a Model Score, OR/AI estimate percentages, and highlighted language signals.</li>
+                  <li><strong>Multiple reviews:</strong> Paste up to 500 reviews (one per line) with optional duplicate removal, summary KPIs, score distribution chart, and CSV export.</li>
+                  <li><strong>Upload CSV:</strong> Upload a CSV file (up to 2 MiB, max 500 reviews) to score a full batch and inspect heuristic behavioral patterns such as near-copies, posting bursts, and repeated reviewer IDs.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 style="margin:0 0 8px;font-size:14px;font-weight:600;color:#1a1d3a">How to read Model Score bands</h3>
+                <div style="margin-top:4px">
+                  <div class="dr"><span>Lower</span><span>&lt; 0.3875 · Low AI score (not proof of human)</span></div>
+                  <div class="dr"><span>Borderline</span><span>0.3875 – 0.55 · Uncertain zone; review manually</span></div>
+                  <div class="dr"><span>Higher</span><span>&gt; 0.55 · Stronger AI-generated resemblance</span></div>
+                  <div class="dr"><span>Decision threshold</span><span>0.49 · Scores ≥ 0.49 lean AI-generated</span></div>
+                </div>
+              </div>
+            </div>
+            <p class="muted" style="margin-top:14px;line-height:1.65">
+              Scores are statistical estimates, not definitive proof of authorship. Behavioral signals in CSV uploads never alter the model score, and review text is never saved to Audit History. Learn more about the dataset, validation metrics, and limitations on <a href="/about" style="color:#0a2cf5;font-weight:500">About the Model</a>.
             </p>
+          </section>
+
+          <section class="card" id="home-faq-card" style="margin-top:22px">
+            <h2 class="h2">Frequently Asked Questions</h2>
+            <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+              <details style="background:#f8f9fc;border:1px solid #eceef3;border-radius:10px;padding:12px 16px">
+                <summary style="font-size:13px;font-weight:600;color:#1a1d3a;cursor:pointer">Is FahsReview proof that a review is fake or AI-written?</summary>
+                <p class="muted" style="margin:8px 0 0;line-height:1.6">No. FahsReview estimates how closely an English review’s writing style resembles AI-generated versus human-written reviews in its training data. Genuine reviews written in a polished or generic style can still score high, and Borderline results should always be checked manually.</p>
+              </details>
+              <details style="background:#f8f9fc;border:1px solid #eceef3;border-radius:10px;padding:12px 16px">
+                <summary style="font-size:13px;font-weight:600;color:#1a1d3a;cursor:pointer">Which languages and review lengths are supported?</summary>
+                <p class="muted" style="margin:8px 0 0;line-height:1.6">The model is trained and evaluated exclusively on English reviews. Each review must be between 5 and 300 words (up to 10,000 characters). Reviews outside those bounds or mostly written in non-Latin scripts are skipped.</p>
+              </details>
+              <details style="background:#f8f9fc;border:1px solid #eceef3;border-radius:10px;padding:12px 16px">
+                <summary style="font-size:13px;font-weight:600;color:#1a1d3a;cursor:pointer">Are my reviews or uploaded CSV files stored?</summary>
+                <p class="muted" style="margin:8px 0 0;line-height:1.6">No. Review text and optional CSV metadata (dates and reviewer IDs) are used only to compute the current request’s score and behavioral signals. Audit History stores aggregate summary counts locally in your browser only.</p>
+              </details>
+              <details style="background:#f8f9fc;border:1px solid #eceef3;border-radius:10px;padding:12px 16px">
+                <summary style="font-size:13px;font-weight:600;color:#1a1d3a;cursor:pointer">Do behavioral signals change the AI score?</summary>
+                <p class="muted" style="margin:8px 0 0;line-height:1.6">No. Near-copy clusters, posting bursts, and repeated reviewer IDs are reported separately for manual inspection and never modify the model’s probability score.</p>
+              </details>
+            </div>
           </section>
         </div>
 

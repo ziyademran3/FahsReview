@@ -12,6 +12,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictStr, field_validator
@@ -84,7 +85,15 @@ RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "60"))
 BATCH_RATE_LIMIT_PER_MINUTE = int(os.environ.get("BATCH_RATE_LIMIT_PER_MINUTE", "15"))
 TRUSTED_PROXY_HOPS = int(os.environ.get("TRUSTED_PROXY_HOPS", "1"))
 MAX_TRACKED_IPS = int(os.environ.get("MAX_TRACKED_IPS", "10000"))
+def parse_cors_origins(raw: str | None) -> list[str]:
+    """Parse comma-separated allowed CORS origins, stripping whitespace and trailing slashes."""
+    if not raw:
+        return []
+    return [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+
+
 PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://reviewsignal-ai-fahsreview.hf.space").rstrip("/")
+CORS_ALLOW_ORIGINS = parse_cors_origins(os.environ.get("CORS_ALLOW_ORIGINS"))
 
 
 class ReviewRequest(BaseModel):
@@ -506,6 +515,20 @@ app.add_middleware(
     max_tracked_ips=MAX_TRACKED_IPS,
 )
 app.add_middleware(RequestBodyLimitMiddleware, max_bytes=MAX_REQUEST_BYTES)
+if CORS_ALLOW_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=CORS_ALLOW_ORIGINS,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type"],
+        expose_headers=[
+            "Retry-After",
+            "X-RateLimit-Limit",
+            "X-RateLimit-Remaining",
+            "X-RateLimit-Reset",
+        ],
+    )
 
 
 @app.get("/config", include_in_schema=False)

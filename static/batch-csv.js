@@ -958,7 +958,14 @@
       csvBatchState.abortController = new AbortController();
 
       try {
-        const res = await fetch("/analyze-batch", {
+        const getApiBaseUrl = () => {
+          if (typeof document === "undefined" || typeof document.querySelector !== "function") {
+            return "";
+          }
+          const meta = document.querySelector('meta[name="api-base-url"]');
+          return meta && meta.content ? meta.content.trim().replace(/\/+$/, "") : "";
+        };
+        const res = await fetch(`${getApiBaseUrl()}/analyze-batch`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
