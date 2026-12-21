@@ -1,7 +1,7 @@
 {
-  "name": "Fahs Review",
-  "short_name": "Fahs Review",
-  "description": "Fahs Review — AI & Fake Review Detector",
+  "name": "FahsReview",
+  "short_name": "FahsReview",
+  "description": "FahsReview — AI & Fake Review Detector",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f5f7fb",
