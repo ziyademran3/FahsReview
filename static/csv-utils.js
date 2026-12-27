@@ -194,7 +194,14 @@
     "content",
     "comment",
   ]);
-  const KNOWN_REVIEW_HEADER_SET = new Set([...KNOWN_REVIEW_HEADERS, "reviews", "comments"]);
+  const KNOWN_REVIEW_HEADER_SET = new Set([
+    ...KNOWN_REVIEW_HEADERS,
+    "reviews",
+    "comments",
+    "text_",
+    "body",
+    "review_body",
+  ]);
 
   // Behavioral signal metadata header constants (must match src/signals.py exactly)
   const KNOWN_DATE_HEADERS = Object.freeze([
@@ -211,6 +218,7 @@
 
   const KNOWN_REVIEWER_HEADERS = Object.freeze([
     "reviewer_id",
+    "reviewer",
     "author_id",
     "user_id",
     "reviewer_name",

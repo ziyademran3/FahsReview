@@ -392,25 +392,11 @@ for (let i = 0; i < 4; i++) {
 const multipleVerdictCard = mockDoc.register(new MockElement("div", "multiple-verdict-card"));
 const multipleResultsCard = mockDoc.register(new MockElement("div", "multiple-results-card"));
 const multipleResultsTbody = mockDoc.register(new MockElement("tbody", "multiple-results-tbody"));
-const multipleVerdictLoCount = mockDoc.register(new MockElement("span", "multiple-verdict-lo-count"));
-const multipleVerdictLoPct = mockDoc.register(new MockElement("span", "multiple-verdict-lo-pct"));
-const multipleVerdictBoCount = mockDoc.register(new MockElement("span", "multiple-verdict-bo-count"));
-const multipleVerdictBoPct = mockDoc.register(new MockElement("span", "multiple-verdict-bo-pct"));
-const multipleVerdictHiCount = mockDoc.register(new MockElement("span", "multiple-verdict-hi-count"));
-const multipleVerdictHiPct = mockDoc.register(new MockElement("span", "multiple-verdict-hi-pct"));
-const multipleDonutPane = mockDoc.register(new MockElement("div", "multiple-donut-pane"));
-
-const multipleDonutSvg = new MockElement("svg");
-const multipleCircle = new MockElement("circle");
-multipleCircle.setAttribute("cx", "82");
-multipleCircle.setAttribute("cy", "82");
-multipleCircle.setAttribute("r", "66");
-multipleCircle.setAttribute("stroke-width", "28");
-multipleDonutSvg.appendChild(multipleCircle);
-const multipleCenterText = new MockElement("text");
-multipleCenterText.textContent = "5";
-multipleDonutSvg.appendChild(multipleCenterText);
-multipleDonutPane.appendChild(multipleDonutSvg);
+const multipleDonut = mockDoc.register(new MockElement("div", "multiple-donut"));
+const multipleDonutCenterCount = mockDoc.register(new MockElement("span", "multiple-donut-center-count"));
+const multipleDonutLo = mockDoc.register(new MockElement("span", "multiple-donut-lo"));
+const multipleDonutBo = mockDoc.register(new MockElement("span", "multiple-donut-bo"));
+const multipleDonutHi = mockDoc.register(new MockElement("span", "multiple-donut-hi"));
 
 const historyKpiSaved = mockDoc.register(new MockElement("div", "history-kpi-saved"));
 historyKpiSaved.textContent = "5";
@@ -799,9 +785,6 @@ app.animateMultipleAnalysis({
   hiCount: 4,
   meanScore: 0.75,
   threshold: 0.53,
-  loPct: 20,
-  boPct: 0,
-  hiPct: 80,
   targetHigherPct: 80,
 });
 
@@ -814,13 +797,11 @@ assert.strictEqual(multipleKpiAnalyzed.textContent, "5", "Analyzed count must eq
 assert.strictEqual(multipleKpiMean.textContent, "0.75", "Mean score must equal final 0.75");
 assert.strictEqual(multipleKpiHigher.textContent, "4 of 5", "Higher count must equal final '4 of 5'");
 assert.strictEqual(multipleKpiHigherPct.textContent, "80% of reviews", "Higher pct must equal final '80% of reviews'");
-assert.strictEqual(multipleVerdictHiCount.textContent, "4", "Verdict higher count must equal 4");
-assert.strictEqual(multipleVerdictHiPct.textContent, "80%", "Verdict higher pct must equal 80%");
-
-// Donut center must equal final value
-assert.strictEqual(multipleDonutSvg.querySelector("text").textContent, "5", "Donut center must be 5");
-// Donut mask must be cleaned up
-assert.strictEqual(multipleDonutSvg.querySelector("mask"), null, "Donut sweep mask must be cleaned up");
+assert.strictEqual(multipleDonutCenterCount.textContent, "5", "Donut center count must equal 5");
+assert.strictEqual(multipleDonutLo.textContent, "1 (20.0%)", "Donut lower legend must equal '1 (20.0%)'");
+assert.strictEqual(multipleDonutBo.textContent, "0 (0.0%)", "Donut borderline legend must equal '0 (0.0%)'");
+assert.strictEqual(multipleDonutHi.textContent, "4 (80.0%)", "Donut higher legend must equal '4 (80.0%)'");
+assert.ok(String(multipleDonut.style.background).includes("conic-gradient("), "Conic gradient background must be set");
 
 // Animated elements must have all GSAP inline styles cleared
 const multipleCards = multipleKpis.querySelectorAll(".card.kpi");
@@ -848,9 +829,6 @@ app.animateMultipleAnalysis({
   hiCount: 7,
   meanScore: 0.68,
   threshold: 0.53,
-  loPct: 20,
-  boPct: 10,
-  hiPct: 70,
   targetHigherPct: 70,
 });
 

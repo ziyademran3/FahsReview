@@ -189,7 +189,7 @@
     svgEl.innerHTML = svgHtml;
   };
 
-  const renderHighestScoringList = (doc, listEl, reviews, escapeHtmlFn = defaultEscapeHtml) => {
+  const renderHighestScoringList = (doc, listEl, reviews, escapeHtmlFn = defaultEscapeHtml, onInspectReview = null) => {
     if (!listEl || !doc) return;
     listEl.innerHTML = "";
     const getScore = (r) => (typeof r.probability_cg === "number" ? r.probability_cg : r.score);
@@ -204,12 +204,10 @@
       const scoreVal = numericScore.toFixed(2);
       const pillClass = item.classification === "higher" ? "hi" : (item.classification === "borderline" ? "bo" : "lo");
       const pillText = item.classification ? (item.classification.charAt(0).toUpperCase() + item.classification.slice(1)) : "Higher";
-      const pillBg = item.classification === "higher" ? "#fdeee9" : (item.classification === "borderline" ? "#eeeeee" : "#e8ecff");
-      const pillColor = item.classification === "higher" ? "#b8442f" : (item.classification === "borderline" ? "#4b5563" : "#0a2cf5");
 
       if (idx > 0) {
         const sep = doc.createElement("div");
-        sep.style.borderTop = "1px solid #eceef3";
+        sep.className = "rv-sep";
         listEl.appendChild(sep);
       }
 
@@ -217,14 +215,156 @@
       itemDiv.className = "rv";
       const displayText = item.text.length > 120 ? item.text.slice(0, 117) + "…" : item.text;
       itemDiv.innerHTML = `
-        <div class="sc" style="background:${pillBg};color:${pillColor}">${scoreVal}</div>
+        <div class="sc ${pillClass}">${scoreVal}</div>
         <div>
           <div style="font-size:12px;line-height:1.5">${escapeHtmlFn(displayText)}</div>
-          <div style="margin-top:8px"><span class="pill ${pillClass}">${pillText}</span></div>
+          <div class="rv-actions" style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="pill ${pillClass}">${pillText}</span></div>
         </div>
       `;
+      if (typeof onInspectReview === "function" && typeof itemDiv.querySelector === "function") {
+        const actionsWrap = itemDiv.querySelector(".rv-actions");
+        if (actionsWrap) {
+          const btn = doc.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-xs";
+          btn.textContent = "Inspect signals";
+          btn.addEventListener("click", () => onInspectReview({
+            text: item.text,
+            score: numericScore,
+            classification: item.classification || "higher",
+            triggerEl: btn,
+          }));
+          actionsWrap.appendChild(btn);
+        }
+      }
       listEl.appendChild(itemDiv);
     });
+  };
+
+  const buildPriorityRowMap = (signals) => {
+    const map = new Map();
+    if (!signals || typeof signals !== "object") return map;
+    const addRows = (rowNumbers, reason) => {
+      if (!Array.isArray(rowNumbers)) return;
+      rowNumbers.forEach((rn) => {
+        if (!map.has(rn)) map.set(rn, new Set());
+        map.get(rn).add(reason);
+      });
+    };
+    const nc = signals.near_copies;
+    if (nc && nc.status === "flagged" && Array.isArray(nc.clusters)) {
+      nc.clusters.forEach((c) => addRows(c.row_numbers, "Near-copy"));
+    }
+    const pb = signals.posting_bursts;
+    if (pb && pb.status === "flagged" && Array.isArray(pb.bursts)) {
+      pb.bursts.forEach((b) => addRows(b.row_numbers, "Posting burst"));
+    }
+    const rr = signals.repeated_reviewers;
+    if (rr && rr.status === "flagged" && Array.isArray(rr.repeated_reviewers)) {
+      rr.repeated_reviewers.forEach((r) => addRows(r.row_numbers, "Repeated reviewer"));
+    }
+    return map;
+  };
+
+  const buildSmartBatchSummary = ({
+    analyzedCount = 0,
+    counts3 = {},
+    meanScore = 0,
+    threshold = null,
+    behavioralSignals = null,
+    priorityCount = 0,
+    trimmedCount = 0,
+  }) => {
+    if (!analyzedCount) return "No valid reviews were analyzed in this batch.";
+    const lo = counts3?.lower ?? 0;
+    const bo = counts3?.borderline ?? 0;
+    const hi = counts3?.higher ?? 0;
+    const pct = (n) => `${Math.round((n / analyzedCount) * 100)}%`;
+
+    const parts = [];
+    if (hi >= lo && hi >= bo && hi > 0) {
+      parts.push(`${hi} of ${analyzedCount} reviews (${pct(hi)}) scored Higher (AI-leaning), with ${lo} Lower (${pct(lo)}) and ${bo} Borderline (${pct(bo)}).`);
+    } else if (lo >= hi && lo >= bo && lo > 0) {
+      parts.push(`Most reviews (${lo} of ${analyzedCount}, ${pct(lo)}) scored Lower, while ${hi} (${pct(hi)}) scored Higher and ${bo} (${pct(bo)}) fell in the Borderline zone.`);
+    } else {
+      parts.push(`${analyzedCount} reviews analyzed: ${lo} Lower (${pct(lo)}), ${bo} Borderline (${pct(bo)}), and ${hi} Higher (${pct(hi)}).`);
+    }
+
+    if (typeof threshold === "number" && Number.isFinite(threshold)) {
+      parts.push(`Mean score is ${meanScore.toFixed(2)} (threshold ${threshold.toFixed(2)}).`);
+    }
+
+    if (behavioralSignals && typeof behavioralSignals === "object" && behavioralSignals.status !== "unavailable") {
+      const flagged = [];
+      if (behavioralSignals.near_copies?.status === "flagged") {
+        const c = behavioralSignals.near_copies.clusters_count ?? behavioralSignals.near_copies.clusters?.length ?? 0;
+        flagged.push(`${c} near-copy ${c === 1 ? "cluster" : "clusters"}`);
+      }
+      if (behavioralSignals.posting_bursts?.status === "flagged") {
+        const b = behavioralSignals.posting_bursts.bursts_count ?? behavioralSignals.posting_bursts.bursts?.length ?? 0;
+        flagged.push(`${b} posting ${b === 1 ? "burst" : "bursts"}`);
+      }
+      if (behavioralSignals.repeated_reviewers?.status === "flagged") {
+        const r = behavioralSignals.repeated_reviewers.repeated_reviewers_count ?? behavioralSignals.repeated_reviewers.repeated_reviewers?.length ?? 0;
+        flagged.push(`${r} repeated ${r === 1 ? "reviewer" : "reviewers"}`);
+      }
+      if (flagged.length) {
+        parts.push(`Behavioral checks flagged ${flagged.join(", ")}.`);
+      } else {
+        parts.push("No behavioral anomalies were flagged in this batch.");
+      }
+    }
+
+    if (priorityCount > 0) {
+      parts.push(`${priorityCount} ${priorityCount === 1 ? "review" : "reviews"} scored Higher/Borderline and also appeared in behavioral patterns — prioritize checking ${priorityCount === 1 ? "it" : "these"} first.`);
+    }
+    if (trimmedCount > 0) {
+      parts.push(`Note: ${trimmedCount} valid ${trimmedCount === 1 ? "row" : "rows"} beyond the batch limit were omitted.`);
+    }
+    return parts.join(" ");
+  };
+
+  const renderExcludedRowsDetails = (doc, { detailsEl, summaryEl, tbodyEl, noteEl, rows, titlePrefix = "Excluded rows" }) => {
+    if (!detailsEl || !tbodyEl || !doc) return;
+    const list = Array.isArray(rows) ? rows : [];
+    if (!list.length) {
+      detailsEl.hidden = true;
+      if (typeof detailsEl.open === "boolean") detailsEl.open = false;
+      tbodyEl.innerHTML = "";
+      if (noteEl) noteEl.textContent = "";
+      return;
+    }
+
+    detailsEl.hidden = false;
+    if (summaryEl) summaryEl.textContent = `${titlePrefix} (${list.length})`;
+    tbodyEl.innerHTML = "";
+
+    const MAX_DISPLAY = 100;
+    const visible = list.slice(0, MAX_DISPLAY);
+    visible.forEach((item) => {
+      const tr = doc.createElement("tr");
+      const tdRow = doc.createElement("td");
+      tdRow.className = "col-num";
+      tdRow.textContent = String(item.originalRowIndex ?? item.row ?? "—");
+
+      const tdText = doc.createElement("td");
+      const rawText = String(item.text ?? "").trim();
+      tdText.textContent = rawText ? (rawText.length > 90 ? rawText.slice(0, 87) + "…" : rawText) : "(empty)";
+
+      const tdReason = doc.createElement("td");
+      tdReason.textContent = String(item.reason ?? "Excluded");
+
+      tr.appendChild(tdRow);
+      tr.appendChild(tdText);
+      tr.appendChild(tdReason);
+      tbodyEl.appendChild(tr);
+    });
+
+    if (noteEl) {
+      noteEl.textContent = list.length > MAX_DISPLAY
+        ? `Showing first ${MAX_DISPLAY} of ${list.length} rows. Use Export CSV to view all excluded rows.`
+        : "";
+    }
   };
 
   const renderBehavioralSignalsCard = (doc, signals) => {
@@ -391,6 +531,7 @@
     escapeHtml = defaultEscapeHtml,
     onAnalysisComplete = null,
     onReset = null,
+    onInspectReview = null,
   } = {}) => {
     if (!doc) return null;
 
@@ -442,6 +583,21 @@
     const batchFilterLo = doc.querySelector("#batch-filter-lo");
     const batchFilterBo = doc.querySelector("#batch-filter-bo");
     const batchFilterHi = doc.querySelector("#batch-filter-hi");
+    const batchFilterPriority = doc.querySelector("#batch-filter-priority");
+
+    const csvLimitWarning = doc.querySelector("#csv-limit-warning");
+    const csvPreviewExcludedDetails = doc.querySelector("#csv-preview-excluded-details");
+    const csvPreviewExcludedSummary = doc.querySelector("#csv-preview-excluded-summary");
+    const csvPreviewExcludedTbody = doc.querySelector("#csv-preview-excluded-tbody");
+    const csvPreviewExcludedNote = doc.querySelector("#csv-preview-excluded-note");
+
+    const batchSmartSummary = doc.querySelector("#batch-smart-summary");
+    const batchSmartSummaryText = doc.querySelector("#batch-smart-summary-text");
+    const batchLimitWarning = doc.querySelector("#batch-limit-warning");
+    const batchExcludedDetails = doc.querySelector("#batch-excluded-details");
+    const batchExcludedSummary = doc.querySelector("#batch-excluded-summary");
+    const batchExcludedTbody = doc.querySelector("#batch-excluded-tbody");
+    const batchExcludedNote = doc.querySelector("#batch-excluded-note");
 
     const batchResultsTable = doc.querySelector("#batch-results-table");
     const batchResultsTbody = doc.querySelector("#batch-results-tbody");
@@ -512,14 +668,57 @@
       if (csvColumnPreviewWrap) csvColumnPreviewWrap.hidden = true;
       if (csvColumnPreviewThead) csvColumnPreviewThead.innerHTML = "";
       if (csvColumnPreviewTbody) csvColumnPreviewTbody.innerHTML = "";
-      if (csvHeaderToggle) csvHeaderToggle.checked = true;
-      if (csvSubmitBtn) {
-        csvSubmitBtn.disabled = true;
-        csvSubmitBtn.removeAttribute("aria-busy");
-        csvSubmitBtn.textContent = "Select a CSV file \u2192";
+      if (csvLimitWarning) {
+        csvLimitWarning.hidden = true;
+        csvLimitWarning.textContent = "";
       }
+      if (csvPreviewExcludedDetails) {
+        csvPreviewExcludedDetails.hidden = true;
+        if (typeof csvPreviewExcludedDetails.open === "boolean") csvPreviewExcludedDetails.open = false;
+      }
+      if (csvPreviewExcludedTbody) csvPreviewExcludedTbody.innerHTML = "";
+      if (batchSmartSummary) batchSmartSummary.hidden = true;
+      if (batchSmartSummaryText) batchSmartSummaryText.textContent = "";
+      if (batchLimitWarning) {
+        batchLimitWarning.hidden = true;
+        batchLimitWarning.textContent = "";
+      }
+      if (batchExcludedDetails) {
+        batchExcludedDetails.hidden = true;
+        if (typeof batchExcludedDetails.open === "boolean") batchExcludedDetails.open = false;
+      }
+      if (batchExcludedTbody) batchExcludedTbody.innerHTML = "";
+      if (batchFilterPriority) batchFilterPriority.hidden = true;
+      if (csvHeaderToggle) csvHeaderToggle.checked = true;
+      syncCsvSubmitButton();
       if (browseBtn && typeof browseBtn.focus === "function") {
         browseBtn.focus();
+      }
+    };
+
+    const syncCsvSubmitButton = () => {
+      if (!csvSubmitBtn) return;
+      csvSubmitBtn.removeAttribute("aria-busy");
+      if (!csvBatchState.file) {
+        csvSubmitBtn.hidden = true;
+        csvSubmitBtn.disabled = true;
+        csvSubmitBtn.textContent = "Analyze reviews \u2192";
+        return;
+      }
+      csvSubmitBtn.hidden = false;
+      if (csvBatchState.selectedColumnIndex === null) {
+        csvSubmitBtn.disabled = true;
+        csvSubmitBtn.textContent = "Select a review column \u2192";
+      } else if (csvBatchState.processed && csvBatchState.processed.readyCount > 0) {
+        const limit = inputConfig?.max_batch_reviews || 500;
+        const countToSend = Math.min(csvBatchState.processed.readyCount, limit);
+        csvSubmitBtn.disabled = false;
+        csvSubmitBtn.textContent = csvBatchState.processed.readyCount > limit
+          ? `Analyze first ${countToSend} reviews \u2192`
+          : `Analyze ${countToSend} reviews \u2192`;
+      } else {
+        csvSubmitBtn.disabled = true;
+        csvSubmitBtn.textContent = "No valid reviews in this column";
       }
     };
 
@@ -540,7 +739,13 @@
       const c1 = loPct;
       const c2 = loPct + boPct;
 
-      batchDonut.style.background = `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, ${DONUT_BORDERLINE_COLOR} ${c1.toFixed(2)}% ${c2.toFixed(2)}%, #f2705e ${c2.toFixed(2)}% 100%)`;
+      if (total > 0) {
+        batchDonut.style.background = `conic-gradient(var(--chart-or, #0a2cf5) 0 ${c1.toFixed(2)}%, var(--chart-bo, ${DONUT_BORDERLINE_COLOR}) ${c1.toFixed(2)}% ${c2.toFixed(2)}%, var(--chart-cg, #f2705e) ${c2.toFixed(2)}% 100%)`;
+        batchDonut.removeAttribute("data-empty");
+      } else {
+        batchDonut.style.background = "conic-gradient(#eeeeee 0% 100%)";
+        batchDonut.setAttribute("data-empty", "true");
+      }
       batchDonut.setAttribute("aria-label", `${loCount} lower, ${boCount} borderline, ${hiCount} higher`);
 
       if (batchDonutCenterCount) batchDonutCenterCount.textContent = String(total);
@@ -555,7 +760,9 @@
       let rows = csvBatchState.allRows.slice();
 
       // Filter
-      if (csvBatchState.filter !== "all") {
+      if (csvBatchState.filter === "priority") {
+        rows = rows.filter(r => r.isPriority);
+      } else if (csvBatchState.filter !== "all") {
         rows = rows.filter(r => r.classification === csvBatchState.filter);
       }
 
@@ -606,9 +813,32 @@
         const pillHtml = pillClass
           ? `<span class="pill ${pillClass}">${r.classification.charAt(0).toUpperCase() + r.classification.slice(1)}</span>`
           : `<span>${escapeHtml(r.classification || "")}</span>`;
+        const priorityHtml = r.isPriority
+          ? `<span class="priority-badge" title="${escapeHtml((r.priorityReasons || []).join(", "))}">Pattern + AI</span>`
+          : "";
         const displayText = r.text.length > 90 ? r.text.slice(0, 87) + "…" : r.text;
 
-        tr.innerHTML = `<td class="col-num">${r.index}</td><td>${escapeHtml(displayText)}</td><td class="col-num">${scoreText}</td><td class="col-num">${orText}</td><td class="col-num">${cgText}</td><td>${pillHtml}</td>`;
+        tr.innerHTML = `<td class="col-num">${r.index}</td><td>${escapeHtml(displayText)}</td><td class="col-num">${scoreText}</td><td class="col-num">${orText}</td><td class="col-num">${cgText}</td><td>${pillHtml}${priorityHtml}</td>`;
+        if (typeof onInspectReview === "function") {
+          const tdAction = doc.createElement("td");
+          if (hasScore) {
+            const inspectBtn = doc.createElement("button");
+            inspectBtn.type = "button";
+            inspectBtn.className = "btn btn-xs";
+            inspectBtn.textContent = "Inspect";
+            inspectBtn.setAttribute("aria-label", `Inspect signals for row ${r.index}`);
+            inspectBtn.addEventListener("click", () => onInspectReview({
+              text: r.text,
+              score: r.score,
+              classification: r.classification,
+              triggerEl: inspectBtn,
+            }));
+            tdAction.appendChild(inspectBtn);
+          } else {
+            tdAction.textContent = "—";
+          }
+          tr.appendChild(tdAction);
+        }
         batchResultsTbody.appendChild(tr);
       });
 
@@ -636,7 +866,7 @@
     };
 
     const renderHighestScoringReviews = (completedReviews) => {
-      renderHighestScoringList(doc, batchHighestScoringList, completedReviews, escapeHtml);
+      renderHighestScoringList(doc, batchHighestScoringList, completedReviews, escapeHtml, onInspectReview);
     };
 
     const renderColumnPicker = () => {
@@ -698,9 +928,8 @@
         detection.headers.forEach((hName, idx) => {
           const th = doc.createElement("th");
           th.textContent = hName;
-          if (csvBatchState.selectedColumnIndex === idx) {
-            th.style.background = "#e8ecff";
-            th.style.color = "#0a2cf5";
+          if (csvBatchState.selectedColumnIndex === idx && th.classList) {
+            th.classList.add("csv-col-selected");
           }
           trHead.appendChild(th);
         });
@@ -713,9 +942,8 @@
             const td = doc.createElement("td");
             const rawVal = colIdx < row.length ? row[colIdx] : "";
             td.textContent = rawVal.length > 80 ? rawVal.slice(0, 77) + "…" : rawVal;
-            if (csvBatchState.selectedColumnIndex === colIdx) {
-              td.style.background = "#f5f7fb";
-              td.style.fontWeight = "500";
+            if (csvBatchState.selectedColumnIndex === colIdx && td.classList) {
+              td.classList.add("csv-cell-selected");
             }
             tr.appendChild(td);
           });
@@ -739,15 +967,26 @@
             csvDetectedSignalsInfo.textContent = `Optional columns for pattern checks: date = ${dateStr}; reviewer = ${revStr}`;
           }
 
-          if (csvSubmitBtn) {
-            if (processed.readyCount > 0) {
-              csvSubmitBtn.disabled = false;
-              csvSubmitBtn.textContent = `Analyze ${processed.readyCount} reviews \u2192`;
+          const maxBatch = inputConfig?.max_batch_reviews || 500;
+          if (csvLimitWarning) {
+            if (processed.readyCount > maxBatch) {
+              const omitted = processed.readyCount - maxBatch;
+              csvLimitWarning.hidden = false;
+              csvLimitWarning.textContent = `Batch limit reached: this file has ${processed.readyCount} valid reviews. Only the first ${maxBatch} will be analyzed (${omitted} remaining ${omitted === 1 ? "row" : "rows"} will not be sent).`;
             } else {
-              csvSubmitBtn.disabled = true;
-              csvSubmitBtn.textContent = "No valid reviews in this column";
+              csvLimitWarning.hidden = true;
+              csvLimitWarning.textContent = "";
             }
           }
+
+          renderExcludedRowsDetails(doc, {
+            detailsEl: csvPreviewExcludedDetails,
+            summaryEl: csvPreviewExcludedSummary,
+            tbodyEl: csvPreviewExcludedTbody,
+            noteEl: csvPreviewExcludedNote,
+            rows: processed.excluded,
+            titlePrefix: "Excluded rows",
+          });
         }
       } else {
         csvBatchState.processed = null;
@@ -755,11 +994,13 @@
         if (previewTotalRows) previewTotalRows.textContent = String(detection.totalRows);
         if (previewValidRows) previewValidRows.textContent = "0";
         if (previewExcludedRows) previewExcludedRows.textContent = "0";
-        if (csvSubmitBtn) {
-          csvSubmitBtn.disabled = true;
-          csvSubmitBtn.textContent = "Select a review column \u2192";
+        if (csvLimitWarning) {
+          csvLimitWarning.hidden = true;
+          csvLimitWarning.textContent = "";
         }
+        if (csvPreviewExcludedDetails) csvPreviewExcludedDetails.hidden = true;
       }
+      syncCsvSubmitButton();
     };
 
     const handleSelectedFile = (file, autoSubmit = false) => {
@@ -879,7 +1120,7 @@
     if (downloadSampleCsvBtn) {
       downloadSampleCsvBtn.addEventListener("click", () => {
         const sampleCsv = [
-          "review,date,reviewer",
+          "review,date,reviewer_id",
           "\"I bought this coffee maker last month and it works reliably every morning, though the beep is a bit loud.\",2026-11-10,reviewer_101",
           "\"The keyboard keys feel tactile and sturdy for long typing sessions, and the battery easily lasts two weeks.\",2026-11-12,reviewer_102",
           "\"Decent desk lamp for the price. Brightness levels are useful, although the base feels slightly light.\",2026-11-14,reviewer_103",
@@ -921,12 +1162,7 @@
           csvBatchState.abortController = null;
         }
         cancelBatchBtn.hidden = true;
-        if (csvSubmitBtn) {
-          csvSubmitBtn.disabled = false;
-          csvSubmitBtn.textContent = csvBatchState.processed?.readyCount > 0
-            ? `Analyze ${csvBatchState.processed.readyCount} reviews \u2192`
-            : "Select a CSV file \u2192";
-        }
+        syncCsvSubmitButton();
       });
     }
 
@@ -999,11 +1235,12 @@
 
         // Populate KPIs
         const excludedCount = (csvBatchState.processed?.excluded?.length || 0) + (data.skipped_reviews || 0);
+        const dupLabel = `${dupCount} ${dupCount === 1 ? "duplicate" : "duplicates"} removed`;
         if (batchKpiAnalyzed) batchKpiAnalyzed.textContent = String(analyzedCount);
         if (batchKpiDuplicates) {
           batchKpiDuplicates.textContent = excludedCount > 0
-            ? `${dupCount} duplicates removed · ${excludedCount} excluded / skipped`
-            : `${dupCount} duplicates removed`;
+            ? `${dupLabel} · ${excludedCount} excluded / skipped`
+            : dupLabel;
         }
         if (batchKpiMean) batchKpiMean.textContent = meanScore.toFixed(2);
         if (batchKpiThreshold) batchKpiThreshold.textContent = threshold !== null ? `Threshold ${threshold.toFixed(2)}` : "Threshold —";
@@ -1017,12 +1254,23 @@
         // Render Donut
         renderBatchDonut(analyzedCount, data.three_category_counts);
 
+        const priorityMap = buildPriorityRowMap(data.behavioral_signals);
+        let priorityCount = 0;
+
         // Store rows for table & pagination
         csvBatchState.allRows = data.reviews.map((r, idx) => {
           const isComp = r.status === "completed";
           const score = isComp && typeof r.probability_cg === "number" ? r.probability_cg : null;
           const classification = r.classification || (isComp ? (score >= threshold ? "higher" : "lower") : (r.skip_reason || "Skipped"));
           const origIdx = readyToSend[idx]?.originalRowIndex ?? (idx + 1);
+          const reasons = priorityMap.get(origIdx);
+          const isPriority = Boolean(
+            isComp &&
+            (classification === "higher" || classification === "borderline") &&
+            reasons &&
+            reasons.size > 0
+          );
+          if (isPriority) priorityCount++;
           return {
             index: idx + 1,
             originalRowIndex: origIdx,
@@ -1031,6 +1279,8 @@
             classification,
             status: r.status,
             skip_reason: r.skip_reason || "",
+            isPriority,
+            priorityReasons: reasons ? Array.from(reasons) : [],
           };
         });
 
@@ -1039,6 +1289,57 @@
         if (batchFilterLo) batchFilterLo.textContent = `Lower ${loCount}`;
         if (batchFilterBo) batchFilterBo.textContent = `Borderline ${boCount}`;
         if (batchFilterHi) batchFilterHi.textContent = `Higher ${hiCount}`;
+        if (batchFilterPriority) {
+          batchFilterPriority.hidden = priorityCount === 0;
+          batchFilterPriority.textContent = `Priority ${priorityCount}`;
+        }
+
+        const totalValidInCsv = csvBatchState.processed?.readyCount ?? readyToSend.length;
+        const maxBatch = inputConfig?.max_batch_reviews || 500;
+        const trimmedCount = Math.max(0, totalValidInCsv - readyToSend.length);
+
+        if (batchSmartSummary && batchSmartSummaryText) {
+          batchSmartSummaryText.textContent = buildSmartBatchSummary({
+            analyzedCount,
+            counts3: data.three_category_counts,
+            meanScore,
+            threshold,
+            behavioralSignals: data.behavioral_signals,
+            priorityCount,
+            trimmedCount,
+          });
+          batchSmartSummary.hidden = false;
+        }
+        if (batchLimitWarning) {
+          if (trimmedCount > 0) {
+            batchLimitWarning.hidden = false;
+            batchLimitWarning.textContent = `Showing results for the first ${maxBatch} of ${totalValidInCsv} valid reviews (${trimmedCount} remaining ${trimmedCount === 1 ? "row was" : "rows were"} not sent).`;
+          } else {
+            batchLimitWarning.hidden = true;
+            batchLimitWarning.textContent = "";
+          }
+        }
+
+        const serverSkippedRows = data.reviews
+          .map((r, idx) => ({
+            originalRowIndex: readyToSend[idx]?.originalRowIndex ?? (idx + 1),
+            text: r.text,
+            reason: r.skip_reason || "Skipped by model",
+            status: r.status,
+          }))
+          .filter((r) => r.status !== "completed");
+        const allExcludedRows = [
+          ...(csvBatchState.processed?.excluded || []),
+          ...serverSkippedRows,
+        ].sort((a, b) => Number(a.originalRowIndex) - Number(b.originalRowIndex));
+        renderExcludedRowsDetails(doc, {
+          detailsEl: batchExcludedDetails,
+          summaryEl: batchExcludedSummary,
+          tbodyEl: batchExcludedTbody,
+          noteEl: batchExcludedNote,
+          rows: allExcludedRows,
+          titlePrefix: "Excluded & Skipped Rows",
+        });
 
         // Reset filter/sort/page
         csvBatchState.filter = "all";
@@ -1052,8 +1353,7 @@
 
         renderBatchResultsTable();
         renderHighestScoringReviews(completedReviews);
-        const sigCard = doc.querySelector("#batch-behavioral-signals-card");
-        if (sigCard) sigCard.hidden = true;
+        renderBehavioralSignalsCard(doc, data.behavioral_signals);
 
         if (batchResultsContainer) batchResultsContainer.hidden = false;
 
@@ -1114,13 +1414,7 @@
         }
       } finally {
         if (cancelBatchBtn) cancelBatchBtn.hidden = true;
-        if (csvSubmitBtn) {
-          csvSubmitBtn.disabled = false;
-          csvSubmitBtn.removeAttribute("aria-busy");
-          csvSubmitBtn.textContent = csvBatchState.processed?.readyCount > 0
-            ? `Analyze ${csvBatchState.processed.readyCount} reviews \u2192`
-            : "Select a CSV file \u2192";
-        }
+        syncCsvSubmitButton();
         csvBatchState.abortController = null;
       }
     };
@@ -1223,7 +1517,7 @@
         const day = pad(now.getDate());
         const hours = pad(now.getHours());
         const minutes = pad(now.getMinutes());
-        link.setAttribute("download", `review-audit-${year}-${month}-${day}-${hours}${minutes}.csv`);
+        link.setAttribute("download", `fahsreview-audit-${year}-${month}-${day}-${hours}${minutes}.csv`);
 
         doc.body.appendChild(link);
         link.click();
@@ -1252,6 +1546,9 @@
     renderScoreHistogram,
     renderHighestScoringList,
     renderBehavioralSignalsCard,
+    buildPriorityRowMap,
+    buildSmartBatchSummary,
+    renderExcludedRowsDetails,
     mapSignalStatusText,
     formatCsvRowList,
   };

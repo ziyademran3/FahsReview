@@ -672,7 +672,11 @@ console.log("--- Testing Multiple Reviews Donut Center Count & SVG Parity ---");
 global.window.matchMedia = () => ({ matches: false, addEventListener: () => {}, addListener: () => {} });
 
 // Register Multiple reviews elements in mock DOM
-const multipleDonutPane = mockDoc.register(new MockElement("div", "multiple-donut-pane"));
+const multipleDonut = mockDoc.register(new MockElement("div", "multiple-donut"));
+const multipleDonutCenterCount = mockDoc.register(new MockElement("span", "multiple-donut-center-count"));
+const multipleDonutLo = mockDoc.register(new MockElement("span", "multiple-donut-lo"));
+const multipleDonutBo = mockDoc.register(new MockElement("span", "multiple-donut-bo"));
+const multipleDonutHi = mockDoc.register(new MockElement("span", "multiple-donut-hi"));
 const multipleKpis = mockDoc.register(new MockElement("div", "multiple-kpis"));
 for (let i = 0; i < 4; i++) {
   multipleKpis.appendChild(new MockElement("div", "", "card kpi"));
@@ -685,12 +689,6 @@ const multipleKpiHigher = mockDoc.register(new MockElement("span", "multiple-kpi
 const multipleKpiHigherPct = mockDoc.register(new MockElement("span", "multiple-kpi-higher-pct"));
 
 const multipleVerdictCard = mockDoc.register(new MockElement("div", "multiple-verdict-card", "card"));
-const multipleVerdictLoCount = mockDoc.register(new MockElement("span", "multiple-verdict-lo-count"));
-const multipleVerdictLoPct = mockDoc.register(new MockElement("span", "multiple-verdict-lo-pct"));
-const multipleVerdictBoCount = mockDoc.register(new MockElement("span", "multiple-verdict-bo-count"));
-const multipleVerdictBoPct = mockDoc.register(new MockElement("span", "multiple-verdict-bo-pct"));
-const multipleVerdictHiCount = mockDoc.register(new MockElement("span", "multiple-verdict-hi-count"));
-const multipleVerdictHiPct = mockDoc.register(new MockElement("span", "multiple-verdict-hi-pct"));
 
 const multipleResultsCard = mockDoc.register(new MockElement("div", "multiple-results-card", "card"));
 const multipleResultsTable = mockDoc.register(new MockElement("table", "multiple-results-table"));
@@ -698,24 +696,7 @@ const multipleResultsTbody = mockDoc.register(new MockElement("tbody", "multiple
 multipleResultsCard.appendChild(multipleResultsTable);
 multipleResultsTable.appendChild(multipleResultsTbody);
 
-// 1. Initial Render with total: 8
-const batchDonutData8 = computeBatchDonut({
-  total: 8,
-  counts: { lower: 5, borderline: 2, higher: 1 },
-});
-multipleDonutPane.innerHTML = renderDonutSvgString(batchDonutData8);
-const multipleDonutSvg = multipleDonutPane.querySelector("svg");
-assert.ok(multipleDonutSvg, "Multiple donut SVG must exist");
-
-const preAnimationSvgHtml8 = multipleDonutSvg.outerHTML;
-
-// Check texts before animation starts
-const textsBefore = multipleDonutSvg.querySelectorAll("text");
-assert.strictEqual(textsBefore.length, 2, "Must have 2 center texts");
-assert.strictEqual(textsBefore[0].textContent, "8", "First text must be 8");
-assert.strictEqual(textsBefore[1].textContent, "reviews", "Second text must be reviews");
-
-// 2. Start Animation for 8 reviews
+// 1. Start Animation for 8 reviews
 animateMultipleAnalysis({
   analyzedCount: 8,
   duplicatesRemoved: 0,
@@ -724,42 +705,35 @@ animateMultipleAnalysis({
   hiCount: 1,
   meanScore: 0.35,
   threshold: 0.53,
-  loPct: 63,
-  boPct: 25,
-  hiPct: 13,
   targetHigherPct: 13,
 });
 
-// Immediately after starting: center number is zeroed and visible; sub-label is hidden
-assert.strictEqual(textsBefore[0].textContent, "0", "Center number must start at 0");
-assert.strictEqual(textsBefore[1].style.visibility, "hidden", "Sub-label must be hidden initially");
+// Immediately after starting: center number is zeroed
+assert.strictEqual(multipleDonutCenterCount.textContent, "0", "Center number must start at 0");
+assert.strictEqual(multipleDonutLo.textContent, "0 (0.0%)", "Lower legend must start at 0 (0.0%)");
 
-// 3. Advance to mid-sweep
+// 2. Advance to mid-sweep
 gsap.globalTimeline.time(gsap.globalTimeline.time() + 0.5);
-const midVal1 = parseInt(textsBefore[0].textContent, 10);
+const midVal1 = parseInt(multipleDonutCenterCount.textContent, 10);
 assert.ok(midVal1 >= 0 && midVal1 <= 8, `Center count at mid-sweep must be between 0 and 8 (was ${midVal1})`);
 
 // Advance further
 gsap.globalTimeline.time(gsap.globalTimeline.time() + 0.3);
-const midVal2 = parseInt(textsBefore[0].textContent, 10);
+const midVal2 = parseInt(multipleDonutCenterCount.textContent, 10);
 assert.ok(midVal2 >= midVal1 && midVal2 <= 8, `Center count must be increasing (midVal1=${midVal1}, midVal2=${midVal2})`);
-assert.notStrictEqual(textsBefore[1].style.visibility, "hidden", "Sub-label must have faded in during sweep");
 
-// 4. Advance to completion
+// 3. Advance to completion
 gsap.globalTimeline.progress(1);
-assert.strictEqual(textsBefore[0].textContent, "8", "Center count must settle on 8 exactly");
-assert.strictEqual(textsBefore[1].textContent, "reviews", "Center sub-label must be reviews");
-assert.strictEqual(multipleDonutSvg.outerHTML, preAnimationSvgHtml8, "Final donut SVG outerHTML must be identical to pre-animation SVG");
+assert.strictEqual(multipleDonutCenterCount.textContent, "8", "Center count must settle on 8 exactly");
+assert.strictEqual(multipleDonutLo.textContent, "5 (62.5%)", "Lower legend must settle on 5 (62.5%)");
+assert.strictEqual(multipleDonutBo.textContent, "2 (25.0%)", "Borderline legend must settle on 2 (25.0%)");
+assert.strictEqual(multipleDonutHi.textContent, "1 (12.5%)", "Higher legend must settle on 1 (12.5%)");
+assert.ok(String(multipleDonut.style.background).includes("conic-gradient("), "Conic gradient background must be applied");
 
-console.log("✔ Multiple reviews donut center count-up & SVG parity passed.");
+console.log("✔ Multiple reviews donut center count-up & legend passed.");
 
-// 5. Test Interruption: start A (10 reviews), then before it completes start B (25 reviews)
+// 4. Test Interruption: start A (10 reviews), then before it completes start B (25 reviews)
 console.log("Testing Multiple reviews animation interruption...");
-const batchDonutData10 = computeBatchDonut({
-  total: 10,
-  counts: { lower: 7, borderline: 2, higher: 1 },
-});
-multipleDonutPane.innerHTML = renderDonutSvgString(batchDonutData10);
 animateMultipleAnalysis({
   analyzedCount: 10,
   duplicatesRemoved: 0,
@@ -768,9 +742,6 @@ animateMultipleAnalysis({
   hiCount: 1,
   meanScore: 0.40,
   threshold: 0.53,
-  loPct: 70,
-  boPct: 20,
-  hiPct: 10,
   targetHigherPct: 10,
 });
 
@@ -778,14 +749,6 @@ animateMultipleAnalysis({
 gsap.globalTimeline.time(gsap.globalTimeline.time() + 0.3);
 
 // Now new analysis B arrives with total 25
-const batchDonutData25 = computeBatchDonut({
-  total: 25,
-  counts: { lower: 15, borderline: 5, higher: 5 },
-});
-multipleDonutPane.innerHTML = renderDonutSvgString(batchDonutData25);
-const svg25 = multipleDonutPane.querySelector("svg");
-const preAnimationSvgHtml25 = svg25.outerHTML;
-
 animateMultipleAnalysis({
   analyzedCount: 25,
   duplicatesRemoved: 1,
@@ -794,19 +757,16 @@ animateMultipleAnalysis({
   hiCount: 5,
   meanScore: 0.45,
   threshold: 0.53,
-  loPct: 60,
-  boPct: 20,
-  hiPct: 20,
   targetHigherPct: 20,
 });
 
 // Complete B
 gsap.globalTimeline.progress(1);
 
-const texts25 = svg25.querySelectorAll("text");
-assert.strictEqual(texts25[0].textContent, "25", "Interrupted run followed by new one ends on new total (25)");
-assert.strictEqual(texts25[1].textContent, "reviews", "Sub-label ends on reviews");
-assert.strictEqual(svg25.outerHTML, preAnimationSvgHtml25, "SVG outerHTML must match pre-animation B markup exactly");
+assert.strictEqual(multipleDonutCenterCount.textContent, "25", "Interrupted run followed by new one ends on new total (25)");
+assert.strictEqual(multipleDonutLo.textContent, "15 (60.0%)", "Interrupted run settles on new lower legend");
+assert.strictEqual(multipleDonutBo.textContent, "5 (20.0%)", "Interrupted run settles on new borderline legend");
+assert.strictEqual(multipleDonutHi.textContent, "5 (20.0%)", "Interrupted run settles on new higher legend");
 
 console.log("✔ Multiple reviews animation interruption passed.");
 

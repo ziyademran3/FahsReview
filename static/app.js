@@ -337,7 +337,7 @@
     </svg>`;
   };
 
-  const createResultTableRow = (row, doc = (typeof document !== "undefined" ? document : null)) => {
+  const createResultTableRow = (row, doc = (typeof document !== "undefined" ? document : null), { onInspect = null } = {}) => {
     if (!doc || typeof doc.createElement !== "function") return null;
     const tr = doc.createElement("tr");
 
@@ -391,6 +391,25 @@
     pill.textContent = row.classification.charAt(0).toUpperCase() + row.classification.slice(1);
     tdClass.appendChild(pill);
     tr.appendChild(tdClass);
+
+    if (typeof onInspect === "function") {
+      const tdAction = doc.createElement("td");
+      const inspectBtn = doc.createElement("button");
+      inspectBtn.type = "button";
+      inspectBtn.className = "btn btn-xs";
+      inspectBtn.textContent = "Inspect";
+      inspectBtn.setAttribute("aria-label", `Inspect signals for review ${row.index}`);
+      if (typeof inspectBtn.addEventListener === "function") {
+        inspectBtn.addEventListener("click", () => onInspect({
+          text: row.text,
+          score: row.score,
+          classification: row.classification,
+          triggerEl: inspectBtn,
+        }));
+      }
+      tdAction.appendChild(inspectBtn);
+      tr.appendChild(tdAction);
+    }
 
     return tr;
   };
@@ -636,7 +655,6 @@
   let singleAnalysisTl = null;
   let activeDonutCleanup = null;
   let multipleAnalysisTl = null;
-  let activeMultipleDonutCleanup = null;
   let csvAnalysisTl = null;
   let activeCsvDonutCleanup = null;
   let activeCsvTextSnapshots = null;
@@ -735,10 +753,6 @@
       const tl = multipleAnalysisTl;
       multipleAnalysisTl = null;
       tl.progress(1, false);
-    }
-    if (activeMultipleDonutCleanup) {
-      activeMultipleDonutCleanup({ restore: true });
-      activeMultipleDonutCleanup = null;
     }
 
     // 3. Batch CSV: restore snapshots so no partial/stale values remain
@@ -876,6 +890,11 @@
   // History elements & Manager
   const historyList = document.querySelector("#history-list");
   const clearHistoryBtn = document.querySelector("#clear-history-btn");
+  const exportHistoryCsvBtn = document.querySelector("#export-history-csv-btn");
+  const historyDetailCard = document.querySelector("#history-detail-card");
+  const historyDetailTitle = document.querySelector("#history-detail-title");
+  const historyDetailBody = document.querySelector("#history-detail-body");
+  const historyDetailCloseBtn = document.querySelector("#history-detail-close-btn");
 
   let historyManager = { saveAuditToHistory: () => {}, renderHistory: () => {} };
   if (root.FakeReviewHistory) {
@@ -883,6 +902,11 @@
       document,
       historyList,
       clearHistoryBtn,
+      exportCsvBtn: exportHistoryCsvBtn,
+      detailCard: historyDetailCard,
+      detailTitle: historyDetailTitle,
+      detailBody: historyDetailBody,
+      detailCloseBtn: historyDetailCloseBtn,
       localStorage: root.localStorage,
       sessionStorage: root.sessionStorage,
       onBeforeRender: () => {
@@ -1111,7 +1135,6 @@
   const applyModelConfig = (params = resolveModelParams(null, inputConfig)) => {
     const { threshold, lo, hi } = params || {};
     const hasThreshold = typeof threshold === "number" && Number.isFinite(threshold);
-    const hasBand = typeof lo === "number" && Number.isFinite(lo) && typeof hi === "number" && Number.isFinite(hi);
 
     const singleThreshEl = document.querySelector("#single-threshold-val");
     const multipleThreshEl = document.querySelector("#multiple-kpi-threshold");
@@ -1119,13 +1142,6 @@
     if (singleThreshEl) singleThreshEl.textContent = hasThreshold ? `Model Score · threshold ${threshold.toFixed(2)}` : "Model Score · threshold —";
     if (multipleThreshEl) multipleThreshEl.textContent = hasThreshold ? `Threshold ${threshold.toFixed(2)}` : "Threshold —";
     if (batchThreshEl) batchThreshEl.textContent = hasThreshold ? `Threshold ${threshold.toFixed(2)}` : "Threshold —";
-
-    const loDescEl = document.querySelector("#multiple-verdict-lo-desc");
-    const boDescEl = document.querySelector("#multiple-verdict-bo-desc");
-    const hiDescEl = document.querySelector("#multiple-verdict-hi-desc");
-    if (loDescEl) loDescEl.textContent = hasBand ? `Score below ${formatBandBound(lo)}. Resembles original reviews.` : "Resembles original reviews.";
-    if (boDescEl) boDescEl.textContent = hasBand ? `Score ${formatBandBound(lo)} to ${formatBandBound(hi)}. Check manually.` : "Borderline zone. Check manually.";
-    if (hiDescEl) hiDescEl.textContent = hasBand ? `Score above ${formatBandBound(hi)}. Resembles AI-generated.` : "Resembles AI-generated.";
 
     const layout = computeScaleLayout(lo, threshold, hi);
     const singleScaleBar = document.querySelector("#single-scale-bar");
@@ -1138,7 +1154,12 @@
     const singleTickHi = document.querySelector("#single-tick-hi");
 
     if (layout) {
-      if (singleScaleBar) singleScaleBar.style.background = layout.gradient;
+      if (singleScaleBar) {
+        singleScaleBar.style.background = layout.gradient;
+        singleScaleBar.dataset.hasScale = "true";
+        singleScaleBar.style.setProperty("--scale-lo-pct", `${layout.loPct}%`);
+        singleScaleBar.style.setProperty("--scale-hi-pct", `${layout.hiPct}%`);
+      }
       if (singleThresholdLine) {
         singleThresholdLine.style.left = `${layout.threshPct}%`;
         singleThresholdLine.style.display = "";
@@ -1168,7 +1189,10 @@
         singleScoreTicks.classList.toggle("is-crowded", isCrowded);
       }
     } else {
-      if (singleScaleBar) singleScaleBar.style.background = "#e5e7ef";
+      if (singleScaleBar) {
+        singleScaleBar.style.background = "var(--border-input)";
+        delete singleScaleBar.dataset.hasScale;
+      }
       if (singleThresholdLine) singleThresholdLine.style.display = "none";
       if (singleZoneLo) singleZoneLo.style.width = "";
       if (singleZoneBo) singleZoneBo.style.width = "";
@@ -1249,20 +1273,22 @@
   const signalsCgContent = document.querySelector("#signals-cg-content");
   const signalsCgCommon = document.querySelector("#signals-cg-common");
 
-  const renderSignalsGroup = (container, signals, barColor) => {
+  const renderSignalsGroup = (container, signals, side) => {
     if (!container) return;
     container.innerHTML = "";
-    if (!signals || !signals.length) {
+    const filtered = (signals || []).filter(sig => !String(sig.term || "").startsWith('chars "'));
+    if (!filtered.length) {
       container.innerHTML = '<span class="muted" style="font-size:11px">No strong signals in this category.</span>';
       return;
     }
-    const maxStrength = Math.max(...signals.map(s => s.strength || 0), 0.0001);
-    signals.forEach(sig => {
+    const barClass = side === "cg" || side === "#f2705e" ? "signal-bar--cg" : "signal-bar--or";
+    const maxStrength = Math.max(...filtered.map(s => s.strength || 0), 0.0001);
+    filtered.forEach(sig => {
       const pct = Math.max(10, Math.min(100, Math.round((sig.strength / maxStrength) * 100)));
       const cleanTerm = String(sig.term || "").replace(/^word__/, "");
       const item = document.createElement("div");
-      item.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #eceef3;border-radius:8px;padding:10px 12px";
-      item.innerHTML = `<span style="font:12px ui-monospace,Menlo,Consolas,monospace;color:#1a1d3a">${escapeHtml(cleanTerm)}</span><span style="width:84px;height:6px;border-radius:3px;background:#eceef3;flex:none"><span style="display:block;height:6px;width:${pct}%;border-radius:3px;background:${barColor}"></span></span>`;
+      item.className = "signal-item";
+      item.innerHTML = `<span class="signal-term">${escapeHtml(cleanTerm)}</span><span class="signal-track"><span class="signal-bar ${barClass}" style="width:${pct}%"></span></span>`;
       container.appendChild(item);
     });
   };
@@ -1287,11 +1313,7 @@
     });
   }
 
-  const renderHighlightedReview = (text, data) => {
-    const wrap = document.querySelector("#single-highlighted-wrap");
-    const target = document.querySelector("#single-highlighted-text");
-    if (!wrap || !target) return;
-
+  const buildHighlightedReviewHtml = (text, data) => {
     const terms = [];
     const addTerms = (list, side) => {
       (list || []).forEach(sig => {
@@ -1305,11 +1327,7 @@
     addTerms(data.signals_cg, "cg");
     addTerms(data.common_signals_cg, "cg");
 
-    if (!terms.length) {
-      wrap.hidden = true;
-      target.innerHTML = "";
-      return;
-    }
+    if (!terms.length) return "";
 
     // Prefer longer phrases first, then stronger signals
     terms.sort((a, b) => b.term.length - a.term.length || b.strength - a.strength);
@@ -1331,27 +1349,135 @@
       }
     });
 
-    if (!matches.length) {
-      wrap.hidden = true;
-      target.innerHTML = "";
-      return;
-    }
+    if (!matches.length) return "";
 
     matches.sort((a, b) => a.start - b.start);
     let html = "";
     let cursor = 0;
     matches.forEach(({ start, end, side }) => {
       if (start > cursor) html += escapeHtml(text.slice(cursor, start));
-      const style = side === "or"
-        ? "background:#eef2ff;color:#0a2cf5;border-bottom:2px solid #0a2cf5;padding:1px 3px;border-radius:4px"
-        : "background:#fff1ef;color:#b8442f;border-bottom:2px solid #f2705e;padding:1px 3px;border-radius:4px";
-      html += `<mark style="${style}">${escapeHtml(text.slice(start, end))}</mark>`;
+      const markClass = side === "or" ? "signal-mark signal-mark--or" : "signal-mark signal-mark--cg";
+      html += `<mark class="${markClass}">${escapeHtml(text.slice(start, end))}</mark>`;
       cursor = end;
     });
     if (cursor < text.length) html += escapeHtml(text.slice(cursor));
+    return html;
+  };
 
+  const renderHighlightedReview = (text, data) => {
+    const wrap = document.querySelector("#single-highlighted-wrap");
+    const target = document.querySelector("#single-highlighted-text");
+    if (!wrap || !target) return;
+
+    const html = buildHighlightedReviewHtml(text, data);
+    if (!html) {
+      wrap.hidden = true;
+      target.innerHTML = "";
+      return;
+    }
     target.innerHTML = html;
     wrap.hidden = false;
+  };
+
+  // --- Signals Inspector Modal (for Multiple & Batch CSV tables) ---
+  const signalsCache = new Map();
+  const signalsModal = document.querySelector("#signals-modal");
+  const signalsModalCloseBtn = document.querySelector("#signals-modal-close-btn");
+  const signalsModalMeta = document.querySelector("#signals-modal-meta");
+  const signalsModalLoading = document.querySelector("#signals-modal-loading");
+  const signalsModalError = document.querySelector("#signals-modal-error");
+  const signalsModalContent = document.querySelector("#signals-modal-content");
+  const signalsModalHighlighted = document.querySelector("#signals-modal-highlighted");
+  const modalSignalsOrContent = document.querySelector("#modal-signals-or-content");
+  const modalSignalsOrCommon = document.querySelector("#modal-signals-or-common");
+  const modalSignalsCgContent = document.querySelector("#modal-signals-cg-content");
+  const modalSignalsCgCommon = document.querySelector("#modal-signals-cg-common");
+  let lastSignalsTriggerEl = null;
+
+  const closeSignalsInspector = () => {
+    if (!signalsModal) return;
+    signalsModal.hidden = true;
+    if (lastSignalsTriggerEl && typeof lastSignalsTriggerEl.focus === "function") {
+      lastSignalsTriggerEl.focus();
+    }
+    lastSignalsTriggerEl = null;
+  };
+
+  if (signalsModalCloseBtn) {
+    signalsModalCloseBtn.addEventListener("click", closeSignalsInspector);
+  }
+  if (signalsModal) {
+    signalsModal.addEventListener("click", (e) => {
+      if (e.target === signalsModal) closeSignalsInspector();
+    });
+  }
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && signalsModal && !signalsModal.hidden) {
+        closeSignalsInspector();
+      }
+    });
+  }
+
+  const renderModalSignalsPayload = (text, data) => {
+    if (signalsModalHighlighted) {
+      const html = buildHighlightedReviewHtml(text, data);
+      signalsModalHighlighted.innerHTML = html || escapeHtml(text);
+    }
+    renderSignalsGroup(modalSignalsOrContent, data.signals_or, "#0a2cf5");
+    renderSignalsGroup(modalSignalsOrCommon, data.common_signals_or, "#0a2cf5");
+    renderSignalsGroup(modalSignalsCgContent, data.signals_cg, "#f2705e");
+    renderSignalsGroup(modalSignalsCgCommon, data.common_signals_cg, "#f2705e");
+    if (signalsModalContent) signalsModalContent.hidden = false;
+  };
+
+  const openSignalsInspector = async ({ text, score, classification, triggerEl = null }) => {
+    if (!signalsModal || !text) return;
+    lastSignalsTriggerEl = triggerEl;
+    const clsLabel = classification ? (classification.charAt(0).toUpperCase() + classification.slice(1)) : "";
+    const scoreStr = typeof score === "number" ? score.toFixed(2) : "—";
+    if (signalsModalMeta) {
+      signalsModalMeta.textContent = `Model Score: ${scoreStr}${clsLabel ? ` · ${clsLabel}` : ""}`;
+    }
+    if (signalsModalError) {
+      signalsModalError.hidden = true;
+      signalsModalError.textContent = "";
+    }
+    if (signalsModalContent) signalsModalContent.hidden = true;
+    if (signalsModalLoading) signalsModalLoading.hidden = false;
+    signalsModal.hidden = false;
+    if (signalsModalCloseBtn && typeof signalsModalCloseBtn.focus === "function") {
+      signalsModalCloseBtn.focus();
+    }
+
+    const cacheKey = text.trim();
+    if (signalsCache.has(cacheKey)) {
+      if (signalsModalLoading) signalsModalLoading.hidden = true;
+      renderModalSignalsPayload(text, signalsCache.get(cacheKey));
+      return;
+    }
+
+    try {
+      const res = await fetch(apiUrl("/analyze"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.detail || "Could not load signals for this review.");
+      }
+      const data = await res.json();
+      signalsCache.set(cacheKey, data);
+      if (signalsModalLoading) signalsModalLoading.hidden = true;
+      renderModalSignalsPayload(text, data);
+    } catch (err) {
+      if (signalsModalLoading) signalsModalLoading.hidden = true;
+      if (signalsModalError) {
+        signalsModalError.hidden = false;
+        signalsModalError.textContent = err?.message || "Could not load signals for this review.";
+      }
+    }
   };
 
   const executeSingleAnalysis = async () => {
@@ -1469,7 +1595,7 @@
       renderSignalsGroup(signalsCgCommon, data.common_signals_cg, "#f2705e");
 
       const pinPct = Math.min(100, Math.max(0, probCg * 100));
-      const pinBorderColor = classification === "higher" ? "#b8442f" : classification === "borderline" ? "#4b5563" : "#0a2cf5";
+      const pinBorderColor = classification === "higher" ? "var(--pill-hi-text)" : classification === "borderline" ? "var(--pill-bo-text)" : "var(--primary)";
       if (singleScorePin) {
         singleScorePin.style.borderColor = pinBorderColor;
       }
@@ -1687,6 +1813,45 @@
   if (singleAnalyzeBtn) singleAnalyzeBtn.addEventListener("click", executeSingleAnalysis);
   if (singleClearBtn) singleClearBtn.addEventListener("click", resetSingleState);
 
+  const SAMPLE_REVIEWS = {
+    human: "Love these socks! Super comfy and thick, my feet stay warm all day at work. Already ordered two more pairs in black.",
+    ai: "This exceptional wireless speaker delivers an unparalleled audio experience with rich, immersive soundscapes and effortless connectivity. Crafted with sleek modern aesthetics, it seamlessly elevates any living space while offering remarkable battery longevity.",
+    batch: [
+      "Love these socks! Super comfy and thick, my feet stay warm all day at work. Already ordered two more pairs in black.",
+      "Fits great on my Pixel 8. Buttons are clicky and the matte back doesnt show fingerprints.",
+      "This exceptional wireless speaker delivers an unparalleled audio experience with rich, immersive soundscapes and effortless connectivity. Crafted with sleek modern aesthetics, it seamlessly elevates any living space while offering remarkable battery longevity.",
+      "This exceptional wireless speaker delivers an unparalleled audio experience with rich, immersive soundscapes and effortless connectivity. Crafted with sleek modern aesthetics, it seamlessly elevates any living space while offering remarkable battery longevity.",
+      "This remarkable kitchen appliance combines exceptional durability with sleek contemporary aesthetics, effortlessly elevating your daily culinary routine. Engineered with precision craftsmanship, it consistently delivers outstanding performance and unparalleled convenience.",
+    ].join("\n"),
+  };
+
+  const singleSampleHumanBtn = document.querySelector("#single-sample-human-btn");
+  const singleSampleAiBtn = document.querySelector("#single-sample-ai-btn");
+  const multipleSampleBtn = document.querySelector("#multiple-sample-btn");
+
+  const loadSingleSample = (sampleText) => {
+    if (!singleTextarea) return;
+    singleTextarea.value = sampleText;
+    if (singleInputError) singleInputError.textContent = "";
+    updateWordCounts();
+    if (typeof singleTextarea.focus === "function") singleTextarea.focus();
+  };
+
+  if (singleSampleHumanBtn) {
+    singleSampleHumanBtn.addEventListener("click", () => loadSingleSample(SAMPLE_REVIEWS.human));
+  }
+  if (singleSampleAiBtn) {
+    singleSampleAiBtn.addEventListener("click", () => loadSingleSample(SAMPLE_REVIEWS.ai));
+  }
+  if (multipleSampleBtn && multipleTextarea) {
+    multipleSampleBtn.addEventListener("click", () => {
+      multipleTextarea.value = SAMPLE_REVIEWS.batch;
+      if (multipleInputError) multipleInputError.textContent = "";
+      updateWordCounts();
+      if (typeof multipleTextarea.focus === "function") multipleTextarea.focus();
+    });
+  }
+
 
 
   // --- Multiple Reviews Analysis ---
@@ -1700,13 +1865,6 @@
   const multipleKpiThreshold = document.querySelector("#multiple-kpi-threshold");
   const multipleKpiHigher = document.querySelector("#multiple-kpi-higher");
   const multipleKpiHigherPct = document.querySelector("#multiple-kpi-higher-pct");
-
-  const multipleVerdictLoCount = document.querySelector("#multiple-verdict-lo-count");
-  const multipleVerdictLoPct = document.querySelector("#multiple-verdict-lo-pct");
-  const multipleVerdictBoCount = document.querySelector("#multiple-verdict-bo-count");
-  const multipleVerdictBoPct = document.querySelector("#multiple-verdict-bo-pct");
-  const multipleVerdictHiCount = document.querySelector("#multiple-verdict-hi-count");
-  const multipleVerdictHiPct = document.querySelector("#multiple-verdict-hi-pct");
 
   const multipleResultsTbody = document.querySelector("#multiple-results-tbody");
   const multipleExportCsvBtn = document.querySelector("#multiple-export-csv-btn");
@@ -1761,7 +1919,7 @@
     const frag = document.createDocumentFragment();
 
     filtered.forEach(row => {
-      const tr = createResultTableRow(row, document);
+      const tr = createResultTableRow(row, document, { onInspect: openSignalsInspector });
       if (tr) frag.appendChild(tr);
     });
 
@@ -1829,21 +1987,15 @@
     analyzedCount,
     duplicatesRemoved,
     skippedCount = 0,
+    skippedSummary = "",
     lowerCount,
     boCount,
     hiCount,
     meanScore,
     threshold,
-    loPct,
-    boPct,
-    hiPct,
     targetHigherPct,
   }) => {
     // Kill previous animation timeline before starting a new one
-    if (activeMultipleDonutCleanup) {
-      activeMultipleDonutCleanup({ restore: false });
-      activeMultipleDonutCleanup = null;
-    }
     if (multipleAnalysisTl) {
       multipleAnalysisTl.kill();
       multipleAnalysisTl = null;
@@ -1857,15 +2009,6 @@
     const multipleKpiHigher = document.querySelector("#multiple-kpi-higher");
     const multipleKpiHigherPct = document.querySelector("#multiple-kpi-higher-pct");
 
-    const multipleVerdictLoCount = document.querySelector("#multiple-verdict-lo-count");
-    const multipleVerdictLoPct = document.querySelector("#multiple-verdict-lo-pct");
-    const multipleVerdictBoCount = document.querySelector("#multiple-verdict-bo-count");
-    const multipleVerdictBoPct = document.querySelector("#multiple-verdict-bo-pct");
-    const multipleVerdictHiCount = document.querySelector("#multiple-verdict-hi-count");
-    const multipleVerdictHiPct = document.querySelector("#multiple-verdict-hi-pct");
-
-    const multipleDonutPane = document.querySelector("#multiple-donut-pane");
-    const multipleDonutSvg = multipleDonutPane ? multipleDonutPane.querySelector("svg") : null;
     const multipleDonut = document.querySelector("#multiple-donut");
     const multipleDonutCenterCount = document.querySelector("#multiple-donut-center-count");
     const multipleDonutLo = document.querySelector("#multiple-donut-lo");
@@ -1883,9 +2026,10 @@
     const mc2 = exactLoPct + exactBoPct;
 
     const formatDupText = () => {
-      return skippedCount > 0
-        ? `${duplicatesRemoved} duplicates removed · ${skippedCount} skipped (non-English / invalid)`
-        : `${duplicatesRemoved} duplicates removed`;
+      const dupText = `${duplicatesRemoved} ${duplicatesRemoved === 1 ? "duplicate" : "duplicates"} removed`;
+      if (skippedCount <= 0) return dupText;
+      const reasonDetail = skippedSummary || "word limit / non-English";
+      return `${dupText} · ${skippedCount} skipped (${reasonDetail})`;
     };
 
     const isHidden = analyzeSection && (analyzeSection.hidden || (multipleViewWrap && multipleViewWrap.style.display === "none"));
@@ -1904,14 +2048,9 @@
       if (multipleDonutHi) multipleDonutHi.textContent = `${hiCount} (${exactHiPct.toFixed(1)}%)`;
       if (multipleDonut) {
         multipleDonut.style.background = analyzedCount > 0 ? computeConicSweep(1, mc1, mc2) : "conic-gradient(#eeeeee 0% 100%)";
+        if (analyzedCount > 0) multipleDonut.removeAttribute("data-empty");
+        else multipleDonut.setAttribute("data-empty", "true");
       }
-
-      if (multipleVerdictLoCount) multipleVerdictLoCount.textContent = String(lowerCount);
-      if (multipleVerdictLoPct) multipleVerdictLoPct.textContent = `${loPct}%`;
-      if (multipleVerdictBoCount) multipleVerdictBoCount.textContent = String(boCount);
-      if (multipleVerdictBoPct) multipleVerdictBoPct.textContent = `${boPct}%`;
-      if (multipleVerdictHiCount) multipleVerdictHiCount.textContent = String(hiCount);
-      if (multipleVerdictHiPct) multipleVerdictHiPct.textContent = `${hiPct}%`;
       return;
     }
 
@@ -1927,17 +2066,10 @@
     if (multipleDonutLo) multipleDonutLo.textContent = "0 (0.0%)";
     if (multipleDonutBo) multipleDonutBo.textContent = "0 (0.0%)";
     if (multipleDonutHi) multipleDonutHi.textContent = "0 (0.0%)";
-    if (multipleDonut) multipleDonut.style.background = "conic-gradient(#eeeeee 0% 100%)";
-
-    if (multipleVerdictLoCount) multipleVerdictLoCount.textContent = "0";
-    if (multipleVerdictLoPct) multipleVerdictLoPct.textContent = "0%";
-    if (multipleVerdictBoCount) multipleVerdictBoCount.textContent = "0";
-    if (multipleVerdictBoPct) multipleVerdictBoPct.textContent = "0%";
-    if (multipleVerdictHiCount) multipleVerdictHiCount.textContent = "0";
-    if (multipleVerdictHiPct) multipleVerdictHiPct.textContent = "0%";
-
-    const donutSweep = setupDonutSweep(multipleDonutSvg, gsapInstance, { countCenter: true });
-    activeMultipleDonutCleanup = donutSweep.cleanup;
+    if (multipleDonut) {
+      multipleDonut.style.background = "conic-gradient(#eeeeee 0% 100%)";
+      multipleDonut.setAttribute("data-empty", "true");
+    }
 
     const kpiCards = multipleKpis ? Array.from(multipleKpis.querySelectorAll(".card.kpi")) : [];
     const allRows = multipleResultsTbody ? Array.from(multipleResultsTbody.querySelectorAll("tr")) : [];
@@ -1950,7 +2082,6 @@
       multipleVerdictCard,
       multipleResultsCard,
       ...firstRows,
-      ...(multipleDonutSvg ? [multipleDonutSvg] : []),
     ].filter(Boolean);
     gsapInstance.set(animatedElements, { transition: "none" });
 
@@ -1974,26 +2105,17 @@
         if (multipleDonutHi) multipleDonutHi.textContent = `${hiCount} (${exactHiPct.toFixed(1)}%)`;
         if (multipleDonut) {
           multipleDonut.style.background = analyzedCount > 0 ? computeConicSweep(1, mc1, mc2) : "conic-gradient(#eeeeee 0% 100%)";
+          if (analyzedCount > 0) multipleDonut.removeAttribute("data-empty");
+          else multipleDonut.setAttribute("data-empty", "true");
         }
 
-        if (multipleVerdictLoCount) multipleVerdictLoCount.textContent = String(lowerCount);
-        if (multipleVerdictLoPct) multipleVerdictLoPct.textContent = `${loPct}%`;
-        if (multipleVerdictBoCount) multipleVerdictBoCount.textContent = String(boCount);
-        if (multipleVerdictBoPct) multipleVerdictBoPct.textContent = `${boPct}%`;
-        if (multipleVerdictHiCount) multipleVerdictHiCount.textContent = String(hiCount);
-        if (multipleVerdictHiPct) multipleVerdictHiPct.textContent = `${hiPct}%`;
-
-        // Remove mask and restore exact pre-animation DOM on donut
-        donutSweep.cleanup();
-        activeMultipleDonutCleanup = null;
-
-        // Clear props on animated cards, rows, and donut
-        clearAnimProps([...kpiCards, multipleHistogramCard, multipleVerdictCard, multipleResultsCard, ...firstRows, multipleDonutSvg].filter(Boolean));
+        // Clear props on animated cards and rows
+        clearAnimProps([...kpiCards, multipleHistogramCard, multipleVerdictCard, multipleResultsCard, ...firstRows].filter(Boolean));
         multipleAnalysisTl = null;
       },
     });
 
-    // Entrance timeline: KPI cards stagger + count-up, verdict card reveal + donut sweep + verdict counts, results card + first 15 rows
+    // Entrance timeline: KPI cards stagger + count-up, verdict card reveal + donut sweep + legend counts, results card + first 15 rows
     multipleAnalysisTl
       .addLabel("start")
       .fromTo(kpiCards,
@@ -2023,14 +2145,10 @@
       "start+=0.1"
     );
 
-    // Donut sweep: 12 o'clock clockwise mask sweep over 0.8s (power2.out)
-    if (donutSweep.maskCircle) {
-      multipleAnalysisTl.to(donutSweep.maskCircle, {
-        attr: { "stroke-dashoffset": 0 },
-        duration: 0.8,
-        ease: "power2.out",
-      }, "start+=0.2");
-    } else if (multipleDonut) {
+    // Donut sweep: 12 o'clock clockwise conic sweep over 0.8s (power2.out)
+    if (multipleDonut) {
+      if (analyzedCount > 0) multipleDonut.removeAttribute("data-empty");
+      else multipleDonut.setAttribute("data-empty", "true");
       addCountUp(multipleAnalysisTl, {
         from: 0,
         to: 1,
@@ -2053,7 +2171,7 @@
       },
     }, "start+=0.2");
 
-    // Verdict table & legend counts and percentages count-up
+    // Donut legend counts and percentages count-up
     addCountUp(multipleAnalysisTl, {
       from: 0,
       to: 1,
@@ -2063,17 +2181,8 @@
         if (multipleDonutLo) multipleDonutLo.textContent = `${Math.round(progress * lowerCount)} (${(progress * exactLoPct).toFixed(1)}%)`;
         if (multipleDonutBo) multipleDonutBo.textContent = `${Math.round(progress * boCount)} (${(progress * exactBoPct).toFixed(1)}%)`;
         if (multipleDonutHi) multipleDonutHi.textContent = `${Math.round(progress * hiCount)} (${(progress * exactHiPct).toFixed(1)}%)`;
-        if (multipleVerdictLoCount) multipleVerdictLoCount.textContent = String(Math.round(progress * lowerCount));
-        if (multipleVerdictLoPct) multipleVerdictLoPct.textContent = `${Math.round(progress * loPct)}%`;
-        if (multipleVerdictBoCount) multipleVerdictBoCount.textContent = String(Math.round(progress * boCount));
-        if (multipleVerdictBoPct) multipleVerdictBoPct.textContent = `${Math.round(progress * boPct)}%`;
-        if (multipleVerdictHiCount) multipleVerdictHiCount.textContent = String(Math.round(progress * hiCount));
-        if (multipleVerdictHiPct) multipleVerdictHiPct.textContent = `${Math.round(progress * hiPct)}%`;
       },
     }, "start+=0.2");
-
-    // Donut center text: count-up center number and fade in sub-label
-    addDonutCenterAnimation(multipleAnalysisTl, donutSweep, "start+=0.2");
 
     // Results card entrance
     multipleAnalysisTl.fromTo(multipleResultsCard,
@@ -2149,55 +2258,43 @@
 
       let totalScore = 0;
       let validScores = 0;
+      let skippedLengthCount = 0;
+      let skippedScriptCount = 0;
+      let skippedOtherCount = 0;
       multipleBatchRows = [];
 
-      data.reviews.forEach((r, idx) => {
+      data.reviews.forEach((r) => {
         if (r.status === "completed") {
           const score = typeof r.probability_cg === "number" ? r.probability_cg : 0.5;
           totalScore += score;
           validScores++;
           multipleBatchRows.push({
-            index: idx + 1,
+            index: multipleBatchRows.length + 1,
             text: r.text,
             score,
             classification: r.classification || (score >= threshold ? "higher" : "lower"),
           });
+        } else {
+          const reason = String(r.skip_reason || "").toLowerCase();
+          if (reason.includes("word")) skippedLengthCount++;
+          else if (reason.includes("script")) skippedScriptCount++;
+          else skippedOtherCount++;
         }
       });
 
+      const skipReasonParts = [];
+      if (skippedLengthCount > 0) skipReasonParts.push("word limit");
+      if (skippedScriptCount > 0) skipReasonParts.push("non-English");
+      if (skippedOtherCount > 0) skipReasonParts.push("invalid");
+      const skippedSummary = skipReasonParts.join(" / ");
+
       const meanScore = validScores > 0 ? (totalScore / validScores) : 0;
-      const loPct = analyzedCount > 0 ? Math.round((lowerCount / analyzedCount) * 100) : 0;
-      const boPct = analyzedCount > 0 ? Math.round((boCount / analyzedCount) * 100) : 0;
-      const hiPct = analyzedCount > 0 ? Math.round((hiCount / analyzedCount) * 100) : 0;
       const targetHigherPct = analyzedCount > 0 ? Math.round((hiCount / analyzedCount) * 100) : 0;
 
-      const loBand = resolvedBatch.lo;
-      const hiBand = resolvedBatch.hi;
-      const multipleVerdictLoDesc = document.querySelector("#multiple-verdict-lo-desc");
-      const multipleVerdictBoDesc = document.querySelector("#multiple-verdict-bo-desc");
-      const multipleVerdictHiDesc = document.querySelector("#multiple-verdict-hi-desc");
-      if (multipleVerdictLoDesc) multipleVerdictLoDesc.textContent = loBand !== null ? `Score below ${formatBandBound(loBand)}. Resembles original reviews.` : "Resembles original reviews.";
-      if (multipleVerdictBoDesc) multipleVerdictBoDesc.textContent = (loBand !== null && hiBand !== null) ? `Score ${formatBandBound(loBand)} to ${formatBandBound(hiBand)}. Check manually.` : "Borderline zone. Check manually.";
-      if (multipleVerdictHiDesc) multipleVerdictHiDesc.textContent = hiBand !== null ? `Score above ${formatBandBound(hiBand)}. Resembles AI-generated.` : "Resembles AI-generated.";
-
       // Kill previous animation timeline before re-rendering
-      if (activeMultipleDonutCleanup) {
-        activeMultipleDonutCleanup({ restore: false });
-        activeMultipleDonutCleanup = null;
-      }
       if (multipleAnalysisTl) {
         multipleAnalysisTl.kill();
         multipleAnalysisTl = null;
-      }
-
-      const multipleDonutPane = document.querySelector("#multiple-donut-pane");
-      if (multipleDonutPane && computeBatchDonut && renderDonutSvgString) {
-        const batchDonutData = computeBatchDonut({
-          total: analyzedCount,
-          counts: { lower: lowerCount, borderline: boCount, higher: hiCount },
-        });
-        multipleDonutPane.innerHTML = renderDonutSvgString(batchDonutData);
-        multipleDonutPane.setAttribute("aria-label", batchDonutData.ariaLabel);
       }
 
       const multipleKpis = document.querySelector("#multiple-kpis");
@@ -2221,8 +2318,19 @@
           csvUtils.computeScoreHistogram
         );
       }
+      const multipleSmartSummary = document.querySelector("#multiple-smart-summary");
+      const multipleSmartSummaryText = document.querySelector("#multiple-smart-summary-text");
+      if (sharedBatchCsv && typeof sharedBatchCsv.buildSmartBatchSummary === "function" && multipleSmartSummary && multipleSmartSummaryText) {
+        multipleSmartSummaryText.textContent = sharedBatchCsv.buildSmartBatchSummary({
+          analyzedCount,
+          counts3: { lower: lowerCount, borderline: boCount, higher: hiCount },
+          meanScore,
+          threshold,
+        });
+        multipleSmartSummary.hidden = false;
+      }
       if (sharedBatchCsv && typeof sharedBatchCsv.renderHighestScoringList === "function" && multipleHighestList) {
-        sharedBatchCsv.renderHighestScoringList(document, multipleHighestList, multipleBatchRows, escapeHtml);
+        sharedBatchCsv.renderHighestScoringList(document, multipleHighestList, multipleBatchRows, escapeHtml, openSignalsInspector);
       }
 
       if (multipleKpis) multipleKpis.hidden = false;
@@ -2246,14 +2354,12 @@
         analyzedCount,
         duplicatesRemoved,
         skippedCount,
+        skippedSummary,
         lowerCount,
         boCount,
         hiCount,
         meanScore,
         threshold,
-        loPct,
-        boPct,
-        hiPct,
         targetHigherPct,
       });
 
@@ -2289,10 +2395,6 @@
   };
 
   const resetMultipleState = () => {
-    if (activeMultipleDonutCleanup) {
-      activeMultipleDonutCleanup();
-      activeMultipleDonutCleanup = null;
-    }
     if (multipleAnalysisTl) {
       multipleAnalysisTl.kill();
       multipleAnalysisTl = null;
@@ -2302,6 +2404,8 @@
     multipleBatchRows = [];
     updateWordCounts();
     const multipleKpis = document.querySelector("#multiple-kpis");
+    const multipleSmartSummary = document.querySelector("#multiple-smart-summary");
+    const multipleSmartSummaryText = document.querySelector("#multiple-smart-summary-text");
     const multipleChartsRow = document.querySelector("#multiple-charts-row");
     const multipleVerdictCard = document.querySelector("#multiple-verdict-card");
     const multipleHistogramCard = document.querySelector("#multiple-histogram-card");
@@ -2310,6 +2414,8 @@
     const multipleResultsCard = document.querySelector("#multiple-results-card");
     const multipleHighestList = document.querySelector("#multiple-highest-scoring-list");
     if (multipleKpis) multipleKpis.hidden = true;
+    if (multipleSmartSummary) multipleSmartSummary.hidden = true;
+    if (multipleSmartSummaryText) multipleSmartSummaryText.textContent = "";
     if (multipleChartsRow) multipleChartsRow.hidden = true;
     if (multipleVerdictCard) multipleVerdictCard.hidden = true;
     if (multipleHistogramCard) multipleHistogramCard.hidden = true;
@@ -2317,10 +2423,11 @@
     if (multipleTablesRow) multipleTablesRow.hidden = true;
     if (multipleResultsCard) multipleResultsCard.hidden = true;
     if (multipleHighestList) multipleHighestList.innerHTML = "";
-    const multipleDonutPane = document.querySelector("#multiple-donut-pane");
-    if (multipleDonutPane) multipleDonutPane.innerHTML = "";
     const multipleDonut = document.querySelector("#multiple-donut");
-    if (multipleDonut) multipleDonut.style.background = "#eeeeee";
+    if (multipleDonut) {
+      multipleDonut.style.background = "#eeeeee";
+      multipleDonut.setAttribute("data-empty", "true");
+    }
     const multipleDonutCenterCount = document.querySelector("#multiple-donut-center-count");
     if (multipleDonutCenterCount) multipleDonutCenterCount.textContent = "0";
     const multipleDonutLo = document.querySelector("#multiple-donut-lo");
@@ -2335,12 +2442,6 @@
     if (multipleKpiMean) multipleKpiMean.textContent = "-";
     if (multipleKpiHigher) multipleKpiHigher.textContent = "-";
     if (multipleKpiHigherPct) multipleKpiHigherPct.textContent = "";
-    if (multipleVerdictLoCount) multipleVerdictLoCount.textContent = "-";
-    if (multipleVerdictLoPct) multipleVerdictLoPct.textContent = "-";
-    if (multipleVerdictBoCount) multipleVerdictBoCount.textContent = "-";
-    if (multipleVerdictBoPct) multipleVerdictBoPct.textContent = "-";
-    if (multipleVerdictHiCount) multipleVerdictHiCount.textContent = "-";
-    if (multipleVerdictHiPct) multipleVerdictHiPct.textContent = "-";
     updateMultipleFilterButtons();
   };
 
@@ -2354,8 +2455,10 @@
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
       a.href = url;
-      a.download = "review_signals_batch.csv";
+      a.download = `fahsreview-batch-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2369,16 +2472,20 @@
     if (E <= 0.001) {
       return "conic-gradient(#eeeeee 0% 100%)";
     }
+    const orColor = "var(--chart-or, #0a2cf5)";
+    const boColor = `var(--chart-bo, ${DONUT_BORDERLINE_COLOR})`;
+    const cgColor = "var(--chart-cg, #f2705e)";
+    const emptyColor = "var(--donut-empty, #eeeeee)";
     if (E <= c1) {
-      return `conic-gradient(#0a2cf5 0 ${E.toFixed(2)}%, #eeeeee ${E.toFixed(2)}% 100%)`;
+      return `conic-gradient(${orColor} 0 ${E.toFixed(2)}%, ${emptyColor} ${E.toFixed(2)}% 100%)`;
     }
     if (E <= c2) {
-      return `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, ${DONUT_BORDERLINE_COLOR} ${c1.toFixed(2)}% ${E.toFixed(2)}%, #eeeeee ${E.toFixed(2)}% 100%)`;
+      return `conic-gradient(${orColor} 0 ${c1.toFixed(2)}%, ${boColor} ${c1.toFixed(2)}% ${E.toFixed(2)}%, ${emptyColor} ${E.toFixed(2)}% 100%)`;
     }
     if (E < 99.99) {
-      return `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, ${DONUT_BORDERLINE_COLOR} ${c1.toFixed(2)}% ${c2.toFixed(2)}%, #f2705e ${c2.toFixed(2)}% ${E.toFixed(2)}%, #eeeeee ${E.toFixed(2)}% 100%)`;
+      return `conic-gradient(${orColor} 0 ${c1.toFixed(2)}%, ${boColor} ${c1.toFixed(2)}% ${c2.toFixed(2)}%, ${cgColor} ${c2.toFixed(2)}% ${E.toFixed(2)}%, ${emptyColor} ${E.toFixed(2)}% 100%)`;
     }
-    return `conic-gradient(#0a2cf5 0 ${c1.toFixed(2)}%, ${DONUT_BORDERLINE_COLOR} ${c1.toFixed(2)}% ${c2.toFixed(2)}%, #f2705e ${c2.toFixed(2)}% 100%)`;
+    return `conic-gradient(${orColor} 0 ${c1.toFixed(2)}%, ${boColor} ${c1.toFixed(2)}% ${c2.toFixed(2)}%, ${cgColor} ${c2.toFixed(2)}% 100%)`;
   };
 
   const animateCsvAnalysis = ({
@@ -2523,6 +2630,7 @@
 
       if (batchDonut && !batchDonutSvg) {
         batchDonut.style.background = "conic-gradient(#eeeeee 0% 100%)";
+        batchDonut.setAttribute("data-empty", "true");
       }
 
       if (barRects.length) {
@@ -2638,6 +2746,8 @@
           ease: "power2.out",
         }, "start+=0.2");
       } else if (batchDonut) {
+        if (analyzedCount > 0) batchDonut.removeAttribute("data-empty");
+        else batchDonut.setAttribute("data-empty", "true");
         addCountUp(csvAnalysisTl, {
           from: 0,
           to: 1,
@@ -2715,6 +2825,7 @@
       saveAuditToHistory,
       escapeHtml,
       onAnalysisComplete: animateCsvAnalysis,
+      onInspectReview: openSignalsInspector,
       onReset: () => {
         abortCsvAnimation({ restore: true });
       },

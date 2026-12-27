@@ -757,6 +757,24 @@ class ApiTests(unittest.TestCase):
                 config_resp = client.get("/config")
                 self.assertEqual(config_resp.status_code, 200)
 
+    def test_explain_features_omits_char_ngrams(self):
+        response = analyze(
+            ReviewRequest(
+                text="Bought this kettle three weeks ago and it heats 2 cups quickly for the price."
+            ),
+            self.request,
+        )
+        all_terms = [
+            sig.term
+            for sig in (
+                response.signals_or
+                + response.common_signals_or
+                + response.signals_cg
+                + response.common_signals_cg
+            )
+        ]
+        self.assertTrue(all(not term.startswith('chars "') for term in all_terms))
+
 
 if __name__ == "__main__":
     unittest.main()

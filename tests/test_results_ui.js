@@ -21,6 +21,8 @@ const {
   renderBehavioralSignalsCard,
   mapSignalStatusText,
   formatCsvRowList,
+  buildPriorityRowMap,
+  buildSmartBatchSummary,
 } = require("../static/batch-csv.js");
 const { escapeCsvField } = require("../static/csv-utils.js");
 
@@ -811,7 +813,7 @@ console.log("Suite 7: Dynamic threshold/band config & stale-literal guard");
   // Uses negative lookahead so 0.3875 (the real config value) is allowed.
   const staleRegex = /(?<!\d)(?:0\.38(?!\d)|0\.34(?!\d)|0\.54(?!\d)|33\.63|53\.88)/;
   const staticDir = path.join(__dirname, "..", "static");
-  const filesToScan = ["index.html", "about.html", "app.js", "batch-csv.js", "about.js", "styles.css"];
+  const filesToScan = ["index.html", "about.html", "app.js", "batch-csv.js", "about.js", "styles.css", "theme.js"];
   const offenders = [];
   for (const name of filesToScan) {
     const lines = fs.readFileSync(path.join(staticDir, name), "utf-8").split(/\r?\n/);
@@ -825,4 +827,116 @@ console.log("Suite 7: Dynamic threshold/band config & stale-literal guard");
 }
 console.log("  ✔ Suite 7 passed.\n");
 
-console.log("ALL 7 RESULTS UI TEST SUITES PASSED CLEANLY!");
+// Suite 8: Priority overlap mapping, smart batch summary & row inspect action
+console.log("Suite 8: Priority overlap mapping, smart batch summary & row inspect action");
+{
+  const priorityMap = buildPriorityRowMap({
+    near_copies: { status: "flagged", clusters: [{ row_numbers: [2, 5] }] },
+    posting_bursts: { status: "flagged", bursts: [{ row_numbers: [5, 9] }] },
+    repeated_reviewers: { status: "hidden" },
+  });
+  assert.deepStrictEqual(Array.from(priorityMap.get(2)), ["Near-copy"]);
+  assert.deepStrictEqual(Array.from(priorityMap.get(5)), ["Near-copy", "Posting burst"]);
+  assert.strictEqual(priorityMap.get(12), undefined);
+
+  const summary = buildSmartBatchSummary({
+    analyzedCount: 10,
+    counts3: { lower: 6, borderline: 2, higher: 2 },
+    meanScore: 0.41,
+    threshold: 0.49,
+    behavioralSignals: {
+      near_copies: { status: "flagged", clusters_count: 1 },
+      posting_bursts: { status: "hidden" },
+      repeated_reviewers: { status: "hidden" },
+    },
+    priorityCount: 2,
+    trimmedCount: 25,
+  });
+  assert.ok(summary.includes("6 of 10"), "Summary must describe dominant Lower band");
+  assert.ok(summary.includes("1 near-copy cluster"), "Summary must mention flagged near-copy cluster");
+  assert.ok(summary.includes("2 reviews scored Higher/Borderline"), "Summary must highlight priority overlap");
+  assert.ok(summary.includes("25 valid rows beyond the batch limit"), "Summary must mention trimmed rows");
+
+  let inspectedPayload = null;
+  const tr = createResultTableRow(
+    { index: 1, text: "Great kettle works fast every morning.", score: 0.85, classification: "higher" },
+    mockDoc,
+    { onInspect: (payload) => { inspectedPayload = payload; } }
+  );
+  assert.strictEqual(tr.children.length, 7, "Row with onInspect must include 7th Signals action cell");
+  const inspectBtn = tr.children[6].children[0];
+  assert.strictEqual(inspectBtn.textContent, "Inspect");
+  inspectBtn._listeners.click();
+  assert.strictEqual(inspectedPayload.score, 0.85);
+  assert.strictEqual(inspectedPayload.classification, "higher");
+}
+console.log("  ✔ Suite 8 passed.\n");
+
+// Suite 9: Dark Mode theme preference & toggle (static/theme.js)
+console.log("Suite 9: Dark Mode theme preference & toggle");
+{
+  const themeApi = require("../static/theme.js");
+
+  // 9.1 Stored preference overrides system preference
+  const memStorage = (() => {
+    const map = new Map();
+    return {
+      getItem: (k) => (map.has(k) ? map.get(k) : null),
+      setItem: (k, v) => map.set(k, String(v)),
+    };
+  })();
+  memStorage.setItem(themeApi.THEME_STORAGE_KEY, "dark");
+  assert.strictEqual(themeApi.resolvePreferredTheme(memStorage, { matchMedia: () => ({ matches: false }) }), "dark");
+
+  // 9.2 System preference fallback when storage is empty or invalid
+  const emptyStorage = { getItem: () => null, setItem: () => {} };
+  assert.strictEqual(themeApi.resolvePreferredTheme(emptyStorage, { matchMedia: () => ({ matches: true }) }), "dark");
+  assert.strictEqual(themeApi.resolvePreferredTheme(emptyStorage, { matchMedia: () => ({ matches: false }) }), "light");
+
+  // 9.3 applyTheme sets data-theme and meta[name="theme-color"], and initTheme toggles & persists
+  const attrs = {};
+  const metaEl = { content: "", setAttribute(k, v) { if (k === "content") this.content = String(v); } };
+  const listeners = new Map();
+  const toggleBtn = {
+    attrs: {},
+    innerHTML: "",
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    addEventListener(evt, fn) { listeners.set(evt, fn); },
+  };
+  const fakeDoc = {
+    documentElement: {
+      dataset: {},
+      setAttribute(k, v) { attrs[k] = String(v); if (k === "data-theme") this.dataset.theme = String(v); },
+      getAttribute(k) { return attrs[k] || null; },
+    },
+    querySelector(sel) { return sel === 'meta[name="theme-color"]' ? metaEl : null; },
+    querySelectorAll(sel) { return sel === "[data-theme-toggle]" ? [toggleBtn] : []; },
+    readyState: "complete",
+    addEventListener() {},
+  };
+  const fakeStorage = {
+    saved: null,
+    getItem() { return this.saved; },
+    setItem(_k, v) { this.saved = String(v); },
+  };
+  const fakeWin = {
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+  };
+
+  const controller = themeApi.initTheme({ document: fakeDoc, window: fakeWin, localStorage: fakeStorage });
+  assert.strictEqual(controller.getTheme(), "light");
+  assert.strictEqual(attrs["data-theme"], "light");
+  assert.strictEqual(metaEl.content, themeApi.LIGHT_THEME_COLOR);
+  assert.strictEqual(toggleBtn.attrs["aria-pressed"], "false");
+
+  // Simulate user click on toggle button
+  listeners.get("click")();
+  assert.strictEqual(controller.getTheme(), "dark");
+  assert.strictEqual(attrs["data-theme"], "dark");
+  assert.strictEqual(metaEl.content, themeApi.DARK_THEME_COLOR);
+  assert.strictEqual(fakeStorage.saved, "dark");
+  assert.strictEqual(toggleBtn.attrs["aria-pressed"], "true");
+}
+console.log("  ✔ Suite 9 passed.\n");
+
+console.log("ALL 9 RESULTS UI TEST SUITES PASSED CLEANLY!");

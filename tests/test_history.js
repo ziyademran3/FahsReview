@@ -368,4 +368,15 @@ assert.strictEqual(history.length, 0, "Legacy 'url' entry should be deletable");
 assert.strictEqual(kpiSaved.textContent, "0", "KPI saved should return to 0 after deleting legacy 'url' entry");
 console.log("✔ Test 9: Legacy 'url' record loads, renders 'URL', counts in KPIs, and deletes cleanly.");
 
+// 10. Test serializeHistoryCsv & mobile data-label attributes
+historyManager.saveAuditToHistory(audit1);
+historyManager.renderHistory();
+const renderedRow = historyList.children[0];
+assert.strictEqual(renderedRow.children[0].getAttribute("data-label"), "Date");
+assert.strictEqual(renderedRow.children[8].getAttribute("data-label"), "Action");
+const csvOut = historyManager.serializeHistoryCsv(historyManager.loadHistory());
+assert.ok(csvOut.startsWith("Date,Type,Reviews,Lower,Borderline,Higher,Mean Score,Min Score,Max Score,Threshold,Model"));
+assert.ok(csvOut.includes("Batch (paste),40,35,4,1"));
+console.log("✔ Test 10: History CSV serialization and mobile data-label attributes work cleanly.");
+
 console.log("\nALL AUDIT HISTORY TESTS PASSED CLEANLY!");

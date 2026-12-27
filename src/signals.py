@@ -80,6 +80,7 @@ KNOWN_DATE_HEADERS: tuple[str, ...] = (
 
 KNOWN_REVIEWER_HEADERS: tuple[str, ...] = (
     "reviewer_id",
+    "reviewer",
     "author_id",
     "user_id",
     "reviewer_name",

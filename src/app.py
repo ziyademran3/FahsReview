@@ -665,12 +665,13 @@ def explain_features(model, text: str, feature_names=None, limit: int = 4):
         if label in toward:
             raw_term = str(feature_names[index])
             prefix, sep, bare_term = raw_term.partition("__")
-            is_char_ngram = sep and prefix.startswith("char")
-            display_term = f'chars "{bare_term}"' if is_char_ngram else (bare_term if sep else raw_term)
+            if sep and prefix.startswith("char"):
+                continue
+            display_term = bare_term if sep else raw_term
             tokens = display_term.split()
             group = (
                 "common"
-                if (not is_char_ngram) and tokens and all(token in ENGLISH_STOP_WORDS for token in tokens)
+                if tokens and all(token in ENGLISH_STOP_WORDS for token in tokens)
                 else "content"
             )
             toward[label][group].append(

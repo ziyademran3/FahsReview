@@ -41,6 +41,13 @@ def test_detect_columns_known_and_priority():
     assert cols["reviewer_column"] == "author_id"
 
 
+def test_detect_columns_accepts_reviewer_header():
+    cols = detect_columns(["review", "date", "reviewer"])
+    assert cols["text_column"] == "review"
+    assert cols["date_column"] == "date"
+    assert cols["reviewer_column"] == "reviewer"
+
+
 def test_detect_columns_excludes_generic_time_and_user():
     headers = ["time", "user", "comment"]
     cols = detect_columns(headers)

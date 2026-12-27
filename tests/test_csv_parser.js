@@ -505,7 +505,7 @@ console.log("Suite 8: XSS prevention and HTML escaping in batch review results")
     "#file-selected-info": createMockEl({ hidden: false }),
     "#file-name-badge": createMockEl({ textContent: "test.csv" }),
     "#remove-file-btn": createMockEl({ hidden: false }),
-    "#csv-submit-btn": createMockEl({ disabled: false, textContent: "Analyze 10 reviews →" }),
+    "#csv-submit-btn": createMockEl({ hidden: false, disabled: false, textContent: "Analyze 10 reviews →" }),
     "#cancel-batch-btn": createMockEl({ hidden: false }),
     "#csv-error-message": createMockEl({ textContent: "Some error" }),
     "#csv-preview-container": createMockEl({ hidden: false }),
@@ -537,6 +537,7 @@ console.log("Suite 8: XSS prevention and HTML escaping in batch review results")
   assert.strictEqual(mockElements["#batch-results-container"].hidden, true, "batchResultsContainer must be hidden");
   assert.strictEqual(mockElements["#csv-error-message"].textContent, "", "csvErrorMessage must be cleared");
   assert.strictEqual(mockElements["#csv-submit-btn"].disabled, true, "csvSubmitBtn must be disabled");
+  assert.strictEqual(mockElements["#csv-submit-btn"].hidden, true, "csvSubmitBtn must be hidden when file is removed");
   assert.strictEqual(fakeDoc.querySelector("#csv-clear-btn"), null, "csv-clear-btn must not exist in DOM");
 }
 console.log("  ✔ Suite 8 passed.\n");
@@ -944,7 +945,7 @@ console.log("Suite 11: Review column config hides after analysis & toggles");
     "#file-name-badge": createEl("span"),
     "#remove-file-btn": createEl("button", { hidden: true }),
     "#toggle-csv-preview-btn": createEl("button", { style: { display: "none" } }),
-    "#csv-submit-btn": createEl("button", { disabled: true }),
+    "#csv-submit-btn": createEl("button", { hidden: true, disabled: true }),
     "#cancel-batch-btn": createEl("button", { hidden: true }),
     "#csv-error-message": createEl("span"),
     "#csv-preview-container": createEl("div", { hidden: true }),
@@ -956,11 +957,27 @@ console.log("Suite 11: Review column config hides after analysis & toggles");
     "#csv-column-status-badge": createEl("span"),
     "#csv-header-toggle": createEl("input", { checked: true }),
     "#csv-detected-signals-info": createEl("div"),
+    "#csv-limit-warning": createEl("div", { hidden: true }),
+    "#csv-preview-excluded-details": createEl("details", { hidden: true, open: false }),
+    "#csv-preview-excluded-summary": createEl("span"),
+    "#csv-preview-excluded-tbody": createEl("tbody"),
+    "#csv-preview-excluded-note": createEl("div"),
     "#csv-column-preview-wrap": createEl("div", { hidden: true }),
     "#csv-column-preview-thead": createEl("thead"),
     "#csv-column-preview-tbody": createEl("tbody"),
     "#batch-results-container": createEl("div", { hidden: true }),
+    "#batch-smart-summary": createEl("section", { hidden: true }),
+    "#batch-smart-summary-text": createEl("p"),
+    "#batch-limit-warning": createEl("div", { hidden: true }),
+    "#batch-excluded-details": createEl("details", { hidden: true, open: false }),
+    "#batch-excluded-summary": createEl("h2"),
+    "#batch-excluded-tbody": createEl("tbody"),
+    "#batch-excluded-note": createEl("div"),
     "#batch-behavioral-signals-card": createEl("section", { hidden: true }),
+    "#behavioral-signals-disclaimer": createEl("p", { hidden: true }),
+    "#behavioral-signals-unavailable": createEl("p", { hidden: true }),
+    "#behavioral-signals-rows": createEl("div"),
+    "#behavioral-signals-details": createEl("div"),
     "#batch-pagination-controls": createEl("div", { style: { display: "none" } }),
   };
 
@@ -971,9 +988,10 @@ console.log("Suite 11: Review column config hides after analysis & toggles");
 
   const origFileReader = global.FileReader;
   const origFetch = global.fetch;
+  let mockCsvContent = "review\nThis product works great and arrived on time.\nToo short\n";
   global.FileReader = class {
     readAsText() {
-      this.onload({ target: { result: "review\nThis product works great and arrived on time.\n" } });
+      this.onload({ target: { result: mockCsvContent } });
     }
   };
   global.fetch = async () => ({
@@ -981,9 +999,15 @@ console.log("Suite 11: Review column config hides after analysis & toggles");
     async json() {
       return {
         analyzed_reviews: 1,
-        threshold: 0.53,
+        threshold: 0.49,
         three_category_counts: { lower: 1, borderline: 0, higher: 0 },
         reviews: [{ status: "completed", probability_cg: 0.1, text: "This product works great and arrived on time." }],
+        behavioral_signals: {
+          disclaimer: "Behavioral signals are patterns for manual review.",
+          near_copies: { status: "hidden", reason: "Fewer than 10 eligible reviews" },
+          posting_bursts: { status: "hidden", reason: "No date column provided" },
+          repeated_reviewers: { status: "hidden", reason: "No reviewer ID column provided" },
+        },
       };
     },
   });
@@ -1002,6 +1026,8 @@ console.log("Suite 11: Review column config hides after analysis & toggles");
 
     assert.strictEqual(mockEls["#csv-preview-container"].hidden, false, "Batch Preview must be visible before analysis");
     assert.strictEqual(mockEls["#csv-column-config"].hidden, false, "Review column config must be visible before analysis");
+    assert.strictEqual(mockEls["#csv-submit-btn"].hidden, false, "Submit button must become visible after selecting a CSV file");
+    assert.strictEqual(mockEls["#csv-submit-btn"].disabled, false, "Submit button must be enabled for valid CSV reviews");
 
     // Submit analysis
     await mockEls["#csv-batch-form"].dispatchEvent({ type: "submit", preventDefault() {} });
@@ -1010,7 +1036,8 @@ console.log("Suite 11: Review column config hides after analysis & toggles");
 
     assert.strictEqual(mockEls["#batch-results-container"].hidden, false, "Results must be visible after analysis");
     assert.strictEqual(mockEls["#csv-preview-container"].hidden, true, "Batch Preview card must be hidden after analysis");
-    assert.strictEqual(mockEls["#batch-behavioral-signals-card"].hidden, true, "Behavioral Patterns card must stay hidden after analysis");
+    assert.strictEqual(mockEls["#batch-behavioral-signals-card"].hidden, false, "Behavioral Patterns card must be rendered and visible after analysis");
+    assert.strictEqual(mockEls["#behavioral-signals-rows"].children.length, 3, "Behavioral Patterns card must render all 3 signal status rows");
     assert.strictEqual(mockEls["#batch-pagination-controls"].style.display, "none", "Pagination controls must be hidden when totalPages <= 1");
     assert.strictEqual(mockEls["#toggle-csv-preview-btn"].style.display, "inline-flex", "Toggle button must be shown after analysis");
 
@@ -1019,6 +1046,23 @@ console.log("Suite 11: Review column config hides after analysis & toggles");
     assert.strictEqual(mockEls["#csv-preview-container"].hidden, false, "Clicking toggle shows Batch Preview card");
     mockEls["#toggle-csv-preview-btn"].click();
     assert.strictEqual(mockEls["#csv-preview-container"].hidden, true, "Clicking toggle again hides Batch Preview card");
+
+    // Excluded rows must appear in both preview and post-analysis excluded details
+    assert.strictEqual(mockEls["#csv-preview-excluded-details"].hidden, false, "Preview excluded details must show excluded row");
+    assert.strictEqual(mockEls["#csv-preview-excluded-tbody"].children.length, 1);
+    assert.strictEqual(mockEls["#batch-excluded-details"].hidden, false, "Post-analysis excluded details must show excluded row");
+
+    // Over-500 limit warning & button label test
+    const rows505 = ["review"];
+    for (let i = 1; i <= 505; i++) {
+      rows505.push(`Review number ${i} works reliably and meets my expectations cleanly.`);
+    }
+    mockCsvContent = rows505.join("\n");
+    fileInput.files = [{ name: "large.csv", size: 40000 }];
+    fileInput.dispatchEvent({ type: "change", target: fileInput });
+    assert.strictEqual(mockEls["#csv-limit-warning"].hidden, false, "Over-500 warning banner must be visible");
+    assert.ok(mockEls["#csv-limit-warning"].textContent.includes("505"), "Warning must state 505 valid reviews");
+    assert.strictEqual(mockEls["#csv-submit-btn"].textContent, "Analyze first 500 reviews →", "Button must clarify first 500 reviews");
 
     console.log("  ✔ Suite 11 passed.\n");
     console.log("ALL 11 TEST SUITES PASSED CLEANLY!");

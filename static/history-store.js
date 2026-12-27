@@ -57,7 +57,19 @@
     }
   };
 
-  const createHistoryManager = ({ document: doc, historyList, clearHistoryBtn, localStorage, sessionStorage, onBeforeRender = null }) => {
+  const createHistoryManager = ({
+    document: doc,
+    historyList,
+    clearHistoryBtn,
+    exportCsvBtn = null,
+    detailCard = null,
+    detailTitle = null,
+    detailBody = null,
+    detailCloseBtn = null,
+    localStorage,
+    sessionStorage,
+    onBeforeRender = null,
+  }) => {
     let storageWriteError = false;
     let storageReadError = false;
 
@@ -238,7 +250,7 @@
           const tr = activeDoc.createElement("tr");
           const td = activeDoc.createElement("td");
           td.colSpan = 9;
-          td.style.cssText = "color:#b8442f;font-size:12px;padding:16px;text-align:center;";
+          td.className = "history-status-error";
           td.textContent = "History storage unavailable";
           tr.appendChild(td);
           historyList.appendChild(tr);
@@ -252,7 +264,7 @@
           tr.className = "history-empty-row";
           const td = activeDoc.createElement("td");
           td.colSpan = 9;
-          td.style.cssText = "color:#6b7280;font-size:12px;padding:24px;text-align:center;";
+          td.className = "history-empty-cell";
           td.textContent = "No past estimates recorded in this browser.";
           tr.appendChild(td);
           historyList.appendChild(tr);
@@ -266,18 +278,22 @@
 
         // Date
         const tdDate = activeDoc.createElement("td");
+        tdDate.setAttribute("data-label", "Date");
         tdDate.textContent = formatDate(audit.date);
 
         // Type
         const tdType = activeDoc.createElement("td");
+        tdType.setAttribute("data-label", "Type");
         tdType.textContent = getTypeLabel(audit.type);
 
         // Reviews
         const tdReviews = activeDoc.createElement("td");
+        tdReviews.setAttribute("data-label", "Reviews");
         tdReviews.textContent = String(audit.total_reviews);
 
         // Lower
         const tdLower = activeDoc.createElement("td");
+        tdLower.setAttribute("data-label", "Lower");
         const loPill = activeDoc.createElement("span");
         loPill.className = "pill lo";
         loPill.textContent = String(audit.lower_count);
@@ -285,6 +301,7 @@
 
         // Borderline
         const tdBorderline = activeDoc.createElement("td");
+        tdBorderline.setAttribute("data-label", "Borderline");
         const boPill = activeDoc.createElement("span");
         boPill.className = "pill bo";
         boPill.textContent = String(audit.borderline_count);
@@ -292,6 +309,7 @@
 
         // Higher
         const tdHigher = activeDoc.createElement("td");
+        tdHigher.setAttribute("data-label", "Higher");
         const hiPill = activeDoc.createElement("span");
         hiPill.className = "pill hi";
         hiPill.textContent = String(audit.higher_count);
@@ -299,16 +317,22 @@
 
         // Mean Score
         const tdMean = activeDoc.createElement("td");
+        tdMean.setAttribute("data-label", "Mean Score");
         tdMean.textContent = audit.model_score_summary
           ? audit.model_score_summary.mean_score.toFixed(2)
           : "-";
 
         // Model
         const tdModel = activeDoc.createElement("td");
+        tdModel.setAttribute("data-label", "Model");
         tdModel.textContent = audit.model_version || "B1";
 
-        // Action (Delete button)
+        // Action (Delete first to preserve child index, plus Details)
         const tdAction = activeDoc.createElement("td");
+        tdAction.setAttribute("data-label", "Action");
+        tdAction.style.display = "flex";
+        tdAction.style.gap = "6px";
+        tdAction.style.flexWrap = "wrap";
         const deleteBtn = activeDoc.createElement("button");
         deleteBtn.className = "btn btn-delete";
         deleteBtn.type = "button";
@@ -325,8 +349,8 @@
           }
           deleteBtn.dataset.confirming = "true";
           deleteBtn.textContent = "Confirm?";
-          deleteBtn.style.color = "#b8442f";
-          deleteBtn.style.borderColor = "#fca5a5";
+          deleteBtn.style.color = "var(--danger-text)";
+          deleteBtn.style.borderColor = "var(--danger-border)";
           deleteConfirmTimer = setTimeout(() => {
             deleteBtn.dataset.confirming = "";
             deleteBtn.textContent = "Delete";
@@ -336,9 +360,99 @@
         });
         tdAction.appendChild(deleteBtn);
 
+        if (detailCard && detailBody) {
+          const viewBtn = activeDoc.createElement("button");
+          viewBtn.className = "btn btn-xs";
+          viewBtn.type = "button";
+          viewBtn.textContent = "Details";
+          viewBtn.setAttribute("aria-label", `View details for audit from ${formatDate(audit.date)}`);
+          viewBtn.addEventListener("click", () => showAuditDetail(audit));
+          tdAction.appendChild(viewBtn);
+        }
+
         tr.append(tdDate, tdType, tdReviews, tdLower, tdBorderline, tdHigher, tdMean, tdModel, tdAction);
         historyList.appendChild(tr);
       });
+    };
+
+    const showAuditDetail = (audit) => {
+      if (!detailCard || !detailBody || !audit) return;
+      const activeDoc = doc || (typeof document !== "undefined" ? document : null);
+      if (!activeDoc) return;
+      if (detailTitle) {
+        detailTitle.textContent = `${getTypeLabel(audit.type)} Audit · ${formatDate(audit.date)}`;
+      }
+      const total = audit.total_reviews || 0;
+      const pct = (n) => (total > 0 ? `${((n / total) * 100).toFixed(1)}%` : "0.0%");
+      const summary = audit.model_score_summary || {};
+      const rows = [
+        ["Type", getTypeLabel(audit.type)],
+        ["Reviews analyzed", String(total)],
+        ["Lower band", `${audit.lower_count} (${pct(audit.lower_count)})`],
+        ["Borderline band", `${audit.borderline_count} (${pct(audit.borderline_count)})`],
+        ["Higher band", `${audit.higher_count} (${pct(audit.higher_count)})`],
+        ["Mean / Min / Max score", `${Number(summary.mean_score ?? 0).toFixed(2)} / ${Number(summary.min_score ?? 0).toFixed(2)} / ${Number(summary.max_score ?? 0).toFixed(2)}`],
+        ["Threshold & Model", `${Number(summary.threshold ?? 0.49).toFixed(2)} · Model ${audit.model_version || "B1"}`],
+      ];
+      if (typeof detailBody.replaceChildren === "function") {
+        detailBody.replaceChildren();
+      } else {
+        detailBody.innerHTML = "";
+      }
+      rows.forEach(([label, val]) => {
+        const dr = activeDoc.createElement("div");
+        dr.className = "dr";
+        const s1 = activeDoc.createElement("span");
+        s1.textContent = label;
+        const s2 = activeDoc.createElement("span");
+        s2.textContent = val;
+        dr.appendChild(s1);
+        dr.appendChild(s2);
+        detailBody.appendChild(dr);
+      });
+      detailCard.hidden = false;
+      if (typeof detailCard.scrollIntoView === "function") {
+        detailCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+
+    const serializeHistoryCsv = (entries) => {
+      const headers = ["Date", "Type", "Reviews", "Lower", "Borderline", "Higher", "Mean Score", "Min Score", "Max Score", "Threshold", "Model"];
+      const rows = [headers];
+      (entries || []).forEach((item) => {
+        const s = item.model_score_summary || {};
+        rows.push([
+          item.date,
+          getTypeLabel(item.type),
+          String(item.total_reviews),
+          String(item.lower_count),
+          String(item.borderline_count),
+          String(item.higher_count),
+          Number(s.mean_score ?? 0).toFixed(4),
+          Number(s.min_score ?? 0).toFixed(4),
+          Number(s.max_score ?? 0).toFixed(4),
+          Number(s.threshold ?? 0.49).toFixed(2),
+          item.model_version || "B1",
+        ]);
+      });
+      if (validation && typeof validation.serializeCsvWithFormulaProtection === "function") {
+        return validation.serializeCsvWithFormulaProtection(rows);
+      }
+      return rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    };
+
+    const triggerDownload = (content, mimeType, filename) => {
+      const activeDoc = doc || (typeof document !== "undefined" ? document : null);
+      if (!activeDoc || typeof Blob === "undefined" || typeof URL === "undefined") return;
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = activeDoc.createElement("a");
+      a.href = url;
+      a.download = filename;
+      activeDoc.body.appendChild(a);
+      a.click();
+      activeDoc.body.removeChild(a);
+      URL.revokeObjectURL(url);
     };
 
     const isDuplicate = (a, b) => {
@@ -375,6 +489,22 @@
       renderHistory();
     };
 
+    if (detailCloseBtn && detailCard) {
+      detailCloseBtn.addEventListener("click", () => {
+        detailCard.hidden = true;
+      });
+    }
+
+    if (exportCsvBtn) {
+      exportCsvBtn.addEventListener("click", () => {
+        const entries = loadHistory();
+        if (!entries.length) return;
+        const csvText = "\uFEFF" + serializeHistoryCsv(entries);
+        const d = new Date().toISOString().slice(0, 10);
+        triggerDownload(csvText, "text/csv;charset=utf-8;", `fahsreview-history-${d}.csv`);
+      });
+    }
+
     if (clearHistoryBtn) {
       let clearConfirmTimer = null;
       clearHistoryBtn.addEventListener("click", () => {
@@ -389,8 +519,8 @@
         }
         clearHistoryBtn.dataset.confirming = "true";
         clearHistoryBtn.textContent = "Confirm clear?";
-        clearHistoryBtn.style.color = "#b8442f";
-        clearHistoryBtn.style.borderColor = "#fca5a5";
+        clearHistoryBtn.style.color = "var(--danger-text)";
+        clearHistoryBtn.style.borderColor = "var(--danger-border)";
         clearConfirmTimer = setTimeout(() => {
           clearHistoryBtn.dataset.confirming = "";
           clearHistoryBtn.textContent = "Clear history";
@@ -407,6 +537,7 @@
       clearHistory,
       deleteAudit,
       validateAndCleanEntry,
+      serializeHistoryCsv,
       getTypeLabel,
       formatDate,
     };
