@@ -19,8 +19,6 @@ venv/
 wheelhouse/
 models/*
 !models/b1_v8.joblib
-!models/fake_review_detector.joblib
-!models/tokenizers/
 __pycache__/
 *.py[cod]
 .pytest_cache/

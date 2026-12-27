@@ -14,6 +14,8 @@
     escapeHtml,
     isNonLatinText,
     initMobileNav,
+    getApiBaseUrl: sharedGetApiBaseUrl,
+    apiUrl: sharedApiUrl,
     DONUT_BORDERLINE_COLOR,
     formatBandBound,
   } = csvUtils || {};
@@ -322,18 +324,18 @@
     let subTextsSvg = "";
     if (hasMultiSub) {
       subTextsSvg = `
-      <text x="${center}" y="${center + 8}" text-anchor="middle" font-size="10" font-weight="500" fill="#6b7280" font-family="Inter,system-ui,sans-serif">${subLines[0]}</text>
-      <text x="${center}" y="${center + 20}" text-anchor="middle" font-size="10" font-weight="500" fill="#6b7280" font-family="Inter,system-ui,sans-serif">${subLines[1]}</text>`;
+      <text x="${center}" y="${center + 8}" text-anchor="middle" font-size="10" font-weight="500" fill="#6b7280" font-family="'IBM Plex Sans',system-ui,sans-serif">${subLines[0]}</text>
+      <text x="${center}" y="${center + 20}" text-anchor="middle" font-size="10" font-weight="500" fill="#6b7280" font-family="'IBM Plex Sans',system-ui,sans-serif">${subLines[1]}</text>`;
     } else if (subLines.length === 1) {
       const subY = center + 16;
       subTextsSvg = `
-      <text x="${center}" y="${subY}" text-anchor="middle" font-size="11" font-weight="500" fill="#6b7280" font-family="Inter,system-ui,sans-serif">${subLines[0]}</text>`;
+      <text x="${center}" y="${subY}" text-anchor="middle" font-size="11" font-weight="500" fill="#6b7280" font-family="'IBM Plex Sans',system-ui,sans-serif">${subLines[0]}</text>`;
     }
 
     return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${ariaLabel}" style="display:block">
       <title>${escapeHtml(ariaLabel)}</title>
       ${paths}
-      <text x="${center}" y="${mainY}" text-anchor="middle" font-size="${mainSize}" font-weight="700" fill="#1a1d3a" font-family="Inter,system-ui,sans-serif">${centerMain}</text>${subTextsSvg}
+      <text x="${center}" y="${mainY}" text-anchor="middle" font-size="${mainSize}" font-weight="700" fill="#1a1d3a" font-family="'Plus Jakarta Sans','IBM Plex Sans',system-ui,sans-serif">${centerMain}</text>${subTextsSvg}
     </svg>`;
   };
 
@@ -1216,14 +1218,16 @@
     }
   };
 
-  const getApiBaseUrl = () => {
-    if (typeof document === "undefined" || typeof document.querySelector !== "function") {
-      return "";
-    }
-    const meta = document.querySelector('meta[name="api-base-url"]');
-    return meta && meta.content ? meta.content.trim().replace(/\/+$/, "") : "";
-  };
-  const apiUrl = (path) => `${getApiBaseUrl()}${path}`;
+  const getApiBaseUrl = () => (
+    typeof sharedGetApiBaseUrl === "function"
+      ? sharedGetApiBaseUrl()
+      : ""
+  );
+  const apiUrl = (path) => (
+    typeof sharedApiUrl === "function"
+      ? sharedApiUrl(path)
+      : `${getApiBaseUrl()}${path}`
+  );
 
   const loadInputConfig = async () => {
     try {

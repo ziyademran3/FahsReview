@@ -19,6 +19,7 @@
     detectCsvHeadersAndColumns,
     isKnownReviewHeader,
     escapeHtml: csvEscapeHtml,
+    apiUrl: sharedApiUrl,
     DONUT_BORDERLINE_COLOR,
     formatBandBound,
   } = csvUtils || {};
@@ -137,7 +138,7 @@
     const yTicks = [scaleCeil, scaleCeil * 0.75, scaleCeil * 0.5, scaleCeil * 0.25, 0];
     const yGridLines = [30.0, 77.5, 125.0, 172.5, 220.0];
 
-    let svgHtml = `<g font-size="11" fill="#6b7280" font-family="Inter,sans-serif">`;
+    let svgHtml = `<g font-size="11" fill="#6b7280" font-family="'IBM Plex Sans',system-ui,sans-serif">`;
     if (hasBand) {
       const bandX = 40 + lo * 660;
       const bandW = (hi - lo) * 660;
@@ -1194,14 +1195,8 @@
       csvBatchState.abortController = new AbortController();
 
       try {
-        const getApiBaseUrl = () => {
-          if (typeof document === "undefined" || typeof document.querySelector !== "function") {
-            return "";
-          }
-          const meta = document.querySelector('meta[name="api-base-url"]');
-          return meta && meta.content ? meta.content.trim().replace(/\/+$/, "") : "";
-        };
-        const res = await fetch(`${getApiBaseUrl()}/analyze-batch`, {
+        const endpoint = typeof sharedApiUrl === "function" ? sharedApiUrl("/analyze-batch") : "/analyze-batch";
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),

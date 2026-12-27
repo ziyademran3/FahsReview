@@ -1,7 +1,63 @@
 @font-face {
-  font-family: 'Inter';
-  src: url('/static/fonts/Inter-Variable.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/fonts/PlusJakartaSans-Variable.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/static/fonts/IBMPlexSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/static/fonts/IBMPlexSans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/static/fonts/IBMPlexSans-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/static/fonts/IBMPlexSans-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/static/fonts/IBMPlexMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/static/fonts/IBMPlexMono-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/static/fonts/IBMPlexMono-SemiBold.woff2') format('woff2');
+  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
@@ -69,7 +125,9 @@
   --scale-hi: #f9c2b9;
   --shadow-card-hover: 0 4px 14px rgba(10, 44, 245, 0.05);
   --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.2);
-  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --font: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
   --radius-card: 14px;
   --radius-btn: 10px;
 }
@@ -149,11 +207,19 @@ html[data-theme="dark"] {
 
 body {
   margin: 0;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-family: var(--font);
   color: var(--text-main);
   background: var(--canvas-bg);
   -webkit-font-smoothing: antialiased;
   line-height: 1.5;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+}
+
+code, pre, kbd, samp {
+  font-family: var(--font-mono);
 }
 
 /* Base App Layout */
@@ -178,15 +244,23 @@ body {
   align-self: start;
 }
 
-.brand {
+.brand,
+.sidebar-brand {
   display: flex;
   align-items: center;
   gap: 10px;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 16px;
   padding-left: 8px;
   color: var(--text-main);
   text-decoration: none;
+}
+
+.sidebar-brand {
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.02em;
 }
 
 .lbl {
@@ -237,7 +311,7 @@ body {
   border: 1px solid var(--border-input);
   background: var(--surface-subtle);
   color: var(--text-main);
-  font: 500 13px Inter, sans-serif;
+  font: 500 13px var(--font);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -315,6 +389,7 @@ body {
 
 .h2 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 18px;
   font-weight: 600;
 }
@@ -376,7 +451,7 @@ body {
   border: 1px solid var(--border-input);
   border-radius: 8px;
   padding: 8px 12px;
-  font: 13px Inter, sans-serif;
+  font: 13px var(--font);
   background: var(--card-bg);
   color: var(--text-main);
   min-width: 200px;
@@ -401,6 +476,7 @@ body {
 }
 
 .explain-box-title {
+  font-family: var(--font-display);
   font-size: 14px;
   font-weight: 600;
   padding-bottom: 12px;
@@ -428,7 +504,7 @@ body {
 }
 
 .signal-term {
-  font: 12px ui-monospace, Menlo, Consolas, monospace;
+  font: 12px var(--font-mono);
   color: var(--text-main);
 }
 
@@ -472,7 +548,7 @@ body {
 }
 
 .highlighted-review-text {
-  font: 13px/1.75 Inter, sans-serif;
+  font: 13px/1.75 var(--font);
   color: var(--text-main);
   white-space: pre-wrap;
 }
@@ -493,6 +569,7 @@ body {
 
 .about-section-subhead {
   margin: 0 0 8px;
+  font-family: var(--font-display);
   font-size: 14px;
   font-weight: 600;
   color: var(--text-main);
@@ -615,10 +692,21 @@ details[open] > .influence-summary .influence-arrow {
 }
 
 .big {
+  font-family: var(--font-display);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
   margin: 6px 0 10px;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+#single-score-val,
+#multiple-donut-center-count,
+#batch-donut-center-count {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
 /* Rows & Grids */
@@ -726,8 +814,11 @@ details[open] > .influence-summary .influence-arrow {
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
   flex: none;
 }
 
@@ -940,7 +1031,7 @@ tbody tr:nth-child(even) {
   background: var(--card-bg);
   border-radius: 10px;
   padding: 10px 18px;
-  font: 500 13px Inter, sans-serif;
+  font: 500 13px var(--font);
   color: var(--text-main);
   cursor: pointer;
   min-height: 44px;
@@ -1004,6 +1095,7 @@ tbody tr:nth-child(even) {
 }
 
 .smart-summary-title {
+  font-family: var(--font-display);
   font-size: 14px;
   font-weight: 600;
   color: var(--text-main);
@@ -1145,7 +1237,7 @@ ul.l {
 
 /* Form inputs */
 textarea {
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font);
 }
 
 /* Accessibility Focus States */
@@ -1199,8 +1291,7 @@ textarea {
   color: var(--primary);
 }
 
-.file-drop-text,
-.file-drop-prompt {
+.file-drop-text {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1310,8 +1401,10 @@ textarea {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-weight: 800;
     font-size: 16px;
+    letter-spacing: -0.02em;
     color: var(--text-main);
   }
 
@@ -1789,15 +1882,6 @@ html[data-theme="dark"] #batch-histogram-svg line[stroke="#1a1d3a"] {
     right: auto !important;
     transform: none !important;
   }
-}
-
-#single-view-wrap[style*="display: none"],
-#single-view-wrap[style*="display:none"],
-#single-view-wrap[hidden],
-#multiple-view-wrap[style*="display: none"],
-#multiple-view-wrap[style*="display:none"],
-#multiple-view-wrap[hidden] {
-  display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

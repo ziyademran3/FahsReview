@@ -658,11 +658,11 @@ class ApiTests(unittest.TestCase):
         about_html = (STATIC_DIR / "about.html").read_text(encoding="utf-8")
 
         self.assertIn('"@type": "WebSite"', index_html)
-        self.assertIn('"name": "Fahs Review"', index_html)
+        self.assertIn('"name": "FahsReview"', index_html)
         for html in (index_html, about_html):
             self.assertIn('<meta name="robots" content="index, follow">', html)
-            self.assertIn('<meta property="og:site_name" content="Fahs Review">', html)
-            self.assertIn('<meta name="application-name" content="Fahs Review">', html)
+            self.assertIn('<meta property="og:site_name" content="FahsReview">', html)
+            self.assertIn('<meta name="application-name" content="FahsReview">', html)
             self.assertIn('<link rel="canonical"', html)
             self.assertIn('<link rel="icon" href="/favicon.ico" sizes="48x48">', html)
             self.assertIn('/static/icons/favicon-48x48.png', html)

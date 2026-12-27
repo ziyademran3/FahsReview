@@ -525,9 +525,19 @@
     };
   };
 
+  const getApiBaseUrl = (doc = (typeof document !== "undefined" ? document : null)) => {
+    if (!doc || typeof doc.querySelector !== "function") {
+      return "";
+    }
+    const meta = doc.querySelector('meta[name="api-base-url"]');
+    return meta && meta.content ? meta.content.trim().replace(/\/+$/, "") : "";
+  };
+
+  const apiUrl = (path, doc = (typeof document !== "undefined" ? document : null)) => `${getApiBaseUrl(doc)}${path}`;
+
   return {
     isNonNegInt, isFiniteNum, validateBandAndThreshold, DONUT_BORDERLINE_COLOR, formatBandBound, formatBandRange,
-    escapeHtml, isNonLatinText, initMobileNav,
+    escapeHtml, isNonLatinText, initMobileNav, getApiBaseUrl, apiUrl,
     DEFAULT_INPUT_CONFIG, MAX_BATCH_REVIEWS, PYTHON_SPACE_REGEX, PYTHON_SPACE_GLOBAL, PYTHON_SPACE_TRIM,
     countWordsAdvisory, detectDelimiter, parseCsv, classifyRowExclusion, processBatchFileRows,
     KNOWN_REVIEW_HEADERS, isKnownReviewHeader, detectCsvHeadersAndColumns,

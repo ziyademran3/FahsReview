@@ -15,7 +15,6 @@ seed 42), and the signal detects near-copies, not paraphrases.
 from __future__ import annotations
 
 import re
-from collections import Counter
 from datetime import date, timedelta
 from typing import Any, Sequence
 
