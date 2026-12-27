@@ -888,9 +888,9 @@ console.log("Suite 9: Dark Mode theme preference & toggle");
   memStorage.setItem(themeApi.THEME_STORAGE_KEY, "dark");
   assert.strictEqual(themeApi.resolvePreferredTheme(memStorage, { matchMedia: () => ({ matches: false }) }), "dark");
 
-  // 9.2 System preference fallback when storage is empty or invalid
+  // 9.2 Always default to light mode when storage is empty or invalid (ignore OS dark mode)
   const emptyStorage = { getItem: () => null, setItem: () => {} };
-  assert.strictEqual(themeApi.resolvePreferredTheme(emptyStorage, { matchMedia: () => ({ matches: true }) }), "dark");
+  assert.strictEqual(themeApi.resolvePreferredTheme(emptyStorage, { matchMedia: () => ({ matches: true }) }), "light");
   assert.strictEqual(themeApi.resolvePreferredTheme(emptyStorage, { matchMedia: () => ({ matches: false }) }), "light");
 
   // 9.3 applyTheme sets data-theme and meta[name="theme-color"], and initTheme toggles & persists

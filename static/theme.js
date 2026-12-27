@@ -32,17 +32,9 @@
     }
   };
 
-  const resolvePreferredTheme = (storage, win) => {
+  const resolvePreferredTheme = (storage) => {
     const stored = readStoredTheme(storage);
-    if (stored) return stored;
-    if (win && typeof win.matchMedia === "function") {
-      try {
-        return win.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      } catch {
-        return "light";
-      }
-    }
-    return "light";
+    return stored || "light";
   };
 
   const applyTheme = (doc, theme) => {
@@ -77,10 +69,9 @@
 
   const initTheme = ({
     document: doc = (typeof document !== "undefined" ? document : null),
-    window: win = (typeof window !== "undefined" ? window : null),
     localStorage: storage = (typeof localStorage !== "undefined" ? localStorage : null),
   } = {}) => {
-    let current = applyTheme(doc, resolvePreferredTheme(storage, win));
+    let current = applyTheme(doc, resolvePreferredTheme(storage));
 
     const bindControls = () => {
       updateToggleButtons(doc, current);
@@ -106,24 +97,6 @@
         doc.addEventListener("DOMContentLoaded", bindControls);
       } else {
         bindControls();
-      }
-    }
-
-    if (win && typeof win.matchMedia === "function") {
-      try {
-        const mq = win.matchMedia("(prefers-color-scheme: dark)");
-        const onSystemChange = (e) => {
-          if (readStoredTheme(storage)) return;
-          current = applyTheme(doc, e.matches ? "dark" : "light");
-          updateToggleButtons(doc, current);
-        };
-        if (typeof mq.addEventListener === "function") {
-          mq.addEventListener("change", onSystemChange);
-        } else if (typeof mq.addListener === "function") {
-          mq.addListener(onSystemChange);
-        }
-      } catch {
-        // Ignore matchMedia errors
       }
     }
 
