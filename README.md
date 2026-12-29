@@ -1,14 +1,3 @@
----
-title: FahsReview
-emoji: 🔍
-colorFrom: blue
-colorTo: red
-sdk: gradio
-python_version: "3.11"
-app_file: app.py
-app_port: 7860
----
-
 # FahsReview — AI & Fake Review Detector
 
 - **Live App (Frontend):** [fahsreview.pages.dev](https://fahsreview.pages.dev/)
