@@ -1,0 +1,460 @@
+{
+  "metadata": {
+    "dataset": "data/v8 (40,000 train with sample_weight, 8,000 validation, 2,000 test)",
+    "feature_extractor": "B1 TF-IDF (word 1-3 + char 3-5, 160,000 features, near_raw)",
+    "feature_shape": [
+      40000,
+      160000
+    ],
+    "vectorize_seconds": 35.89257699999871,
+    "generated_at": "2026-12-29 17:42:17"
+  },
+  "models": {
+    "lr": {
+      "model_label": "TF-IDF + LR",
+      "classifier": "LogisticRegression(C=5.0, threshold=0.49)",
+      "train_seconds": 2.6440321000045515,
+      "test_inference_ms_2k": 3.879289998440072,
+      "validation": {
+        "accuracy": 0.936125,
+        "precision_cg": 0.9497293116782676,
+        "recall_cg": 0.921,
+        "f1_cg": 0.9351440538139357,
+        "specificity_or": 0.95125,
+        "fpr_or_as_cg": 0.04875,
+        "fnr_cg_as_or": 0.079,
+        "roc_auc": 0.9824219375000001,
+        "pr_auc": 0.9840489710201337,
+        "confusion_matrix": {
+          "tn": 3805,
+          "fp": 195,
+          "fn": 316,
+          "tp": 3684
+        },
+        "log_loss": 0.17405016438496804,
+        "brier_score": 0.049978533870896756
+      },
+      "test": {
+        "accuracy": 0.96,
+        "precision_cg": 0.9627766599597586,
+        "recall_cg": 0.957,
+        "f1_cg": 0.9598796389167502,
+        "specificity_or": 0.963,
+        "fpr_or_as_cg": 0.037,
+        "fnr_cg_as_or": 0.043,
+        "roc_auc": 0.9926839999999999,
+        "pr_auc": 0.9927567297858572,
+        "confusion_matrix": {
+          "tn": 963,
+          "fp": 37,
+          "fn": 43,
+          "tp": 957
+        },
+        "log_loss": 0.12412475865841333,
+        "brier_score": 0.033044920872846904
+      }
+    },
+    "svm": {
+      "model_label": "TF-IDF + SVM",
+      "classifier": "LinearSVC(C=1.0)",
+      "train_seconds": 2.990048300001945,
+      "test_inference_ms_2k": 3.760960001091007,
+      "validation": {
+        "accuracy": 0.94125,
+        "precision_cg": 0.9544284243048403,
+        "recall_cg": 0.92675,
+        "f1_cg": 0.9403855910705226,
+        "specificity_or": 0.95575,
+        "fpr_or_as_cg": 0.04425,
+        "fnr_cg_as_or": 0.07325,
+        "roc_auc": 0.9845477499999999,
+        "pr_auc": 0.9860555057989847,
+        "confusion_matrix": {
+          "tn": 3823,
+          "fp": 177,
+          "fn": 293,
+          "tp": 3707
+        }
+      },
+      "test": {
+        "accuracy": 0.961,
+        "precision_cg": 0.9656565656565657,
+        "recall_cg": 0.956,
+        "f1_cg": 0.9608040201005025,
+        "specificity_or": 0.966,
+        "fpr_or_as_cg": 0.034,
+        "fnr_cg_as_or": 0.044,
+        "roc_auc": 0.992652,
+        "pr_auc": 0.9925671320554244,
+        "confusion_matrix": {
+          "tn": 966,
+          "fp": 34,
+          "fn": 44,
+          "tp": 956
+        }
+      }
+    },
+    "cnb": {
+      "model_label": "TF-IDF + CNB",
+      "train_seconds": 0.19360459999734303,
+      "test_inference_ms_2k": 11.890169999242062,
+      "validation": {
+        "accuracy": 0.905125,
+        "precision_cg": 0.901213171577123,
+        "recall_cg": 0.91,
+        "f1_cg": 0.9055852717999752,
+        "specificity_or": 0.90025,
+        "fpr_or_as_cg": 0.09975,
+        "fnr_cg_as_or": 0.09,
+        "roc_auc": 0.9648156875000001,
+        "pr_auc": 0.9654740606053132,
+        "confusion_matrix": {
+          "tn": 3601,
+          "fp": 399,
+          "fn": 360,
+          "tp": 3640
+        },
+        "log_loss": 0.27631569884238616,
+        "brier_score": 0.07204877861271052
+      },
+      "test": {
+        "accuracy": 0.9325,
+        "precision_cg": 0.9355488418932527,
+        "recall_cg": 0.929,
+        "f1_cg": 0.9322629202207727,
+        "specificity_or": 0.936,
+        "fpr_or_as_cg": 0.064,
+        "fnr_cg_as_or": 0.071,
+        "roc_auc": 0.98132,
+        "pr_auc": 0.9837090314289999,
+        "confusion_matrix": {
+          "tn": 936,
+          "fp": 64,
+          "fn": 71,
+          "tp": 929
+        },
+        "log_loss": 0.17954929822043017,
+        "brier_score": 0.051356256875868485
+      },
+      "classifier": "ComplementNB(alpha=0.1)",
+      "alpha": 0.1
+    },
+    "lgbm": {
+      "model_label": "TF-IDF + LGBM",
+      "train_seconds": 131.30726210000284,
+      "test_inference_ms_2k": 129.21821999989334,
+      "validation": {
+        "accuracy": 0.927125,
+        "precision_cg": 0.950910530482977,
+        "recall_cg": 0.90075,
+        "f1_cg": 0.9251508537681346,
+        "specificity_or": 0.9535,
+        "fpr_or_as_cg": 0.0465,
+        "fnr_cg_as_or": 0.09925,
+        "roc_auc": 0.980041625,
+        "pr_auc": 0.9817758114507581,
+        "confusion_matrix": {
+          "tn": 3814,
+          "fp": 186,
+          "fn": 397,
+          "tp": 3603
+        },
+        "log_loss": 0.18874189921843684,
+        "brier_score": 0.054853239854342914
+      },
+      "test": {
+        "accuracy": 0.9505,
+        "precision_cg": 0.9582909460834181,
+        "recall_cg": 0.942,
+        "f1_cg": 0.9500756429652042,
+        "specificity_or": 0.959,
+        "fpr_or_as_cg": 0.041,
+        "fnr_cg_as_or": 0.058,
+        "roc_auc": 0.991291,
+        "pr_auc": 0.9915225758706496,
+        "confusion_matrix": {
+          "tn": 959,
+          "fp": 41,
+          "fn": 58,
+          "tp": 942
+        },
+        "log_loss": 0.13967645432171072,
+        "brier_score": 0.03795179713991423
+      },
+      "classifier": "LGBMClassifier(num_leaves=31, max_bin=63, colsample_bytree=0.1)",
+      "best_iteration": 400
+    },
+    "mlp": {
+      "model_label": "TF-IDF + MLP",
+      "train_seconds": 548.1420300000027,
+      "test_inference_ms_2k": 113.719310000306,
+      "validation": {
+        "accuracy": 0.935375,
+        "precision_cg": 0.9473413819676342,
+        "recall_cg": 0.922,
+        "f1_cg": 0.9344989230964146,
+        "specificity_or": 0.94875,
+        "fpr_or_as_cg": 0.05125,
+        "fnr_cg_as_or": 0.078,
+        "roc_auc": 0.9827035,
+        "pr_auc": 0.9844363927719056,
+        "confusion_matrix": {
+          "tn": 3795,
+          "fp": 205,
+          "fn": 312,
+          "tp": 3688
+        },
+        "log_loss": 0.17043255269527435,
+        "brier_score": 0.04892214760184288
+      },
+      "test": {
+        "accuracy": 0.9585,
+        "precision_cg": 0.9571286141575274,
+        "recall_cg": 0.96,
+        "f1_cg": 0.9585621567648527,
+        "specificity_or": 0.957,
+        "fpr_or_as_cg": 0.043,
+        "fnr_cg_as_or": 0.04,
+        "roc_auc": 0.991507,
+        "pr_auc": 0.9914863060644465,
+        "confusion_matrix": {
+          "tn": 957,
+          "fp": 43,
+          "fn": 40,
+          "tp": 960
+        },
+        "log_loss": 0.11573821306228638,
+        "brier_score": 0.03270859643816948
+      },
+      "classifier": "MLPClassifier(hidden=(64,), early_stopping=True)",
+      "n_iter": 14
+    }
+  },
+  "cnb_alpha_sweep": [
+    {
+      "model_label": "TF-IDF + CNB",
+      "train_seconds": 0.19360459999734303,
+      "test_inference_ms_2k": 11.890169999242062,
+      "validation": {
+        "accuracy": 0.905125,
+        "precision_cg": 0.901213171577123,
+        "recall_cg": 0.91,
+        "f1_cg": 0.9055852717999752,
+        "specificity_or": 0.90025,
+        "fpr_or_as_cg": 0.09975,
+        "fnr_cg_as_or": 0.09,
+        "roc_auc": 0.9648156875000001,
+        "pr_auc": 0.9654740606053132,
+        "confusion_matrix": {
+          "tn": 3601,
+          "fp": 399,
+          "fn": 360,
+          "tp": 3640
+        },
+        "log_loss": 0.27631569884238616,
+        "brier_score": 0.07204877861271052
+      },
+      "test": {
+        "accuracy": 0.9325,
+        "precision_cg": 0.9355488418932527,
+        "recall_cg": 0.929,
+        "f1_cg": 0.9322629202207727,
+        "specificity_or": 0.936,
+        "fpr_or_as_cg": 0.064,
+        "fnr_cg_as_or": 0.071,
+        "roc_auc": 0.98132,
+        "pr_auc": 0.9837090314289999,
+        "confusion_matrix": {
+          "tn": 936,
+          "fp": 64,
+          "fn": 71,
+          "tp": 929
+        },
+        "log_loss": 0.17954929822043017,
+        "brier_score": 0.051356256875868485
+      },
+      "classifier": "ComplementNB(alpha=0.1)",
+      "alpha": 0.1
+    },
+    {
+      "model_label": "TF-IDF + CNB",
+      "train_seconds": 0.19554609999613604,
+      "test_inference_ms_2k": 13.086270000349032,
+      "validation": {
+        "accuracy": 0.9005,
+        "precision_cg": 0.8989043824701195,
+        "recall_cg": 0.9025,
+        "f1_cg": 0.9006986027944112,
+        "specificity_or": 0.8985,
+        "fpr_or_as_cg": 0.1015,
+        "fnr_cg_as_or": 0.0975,
+        "roc_auc": 0.9623306249999999,
+        "pr_auc": 0.9624194740186836,
+        "confusion_matrix": {
+          "tn": 3594,
+          "fp": 406,
+          "fn": 390,
+          "tp": 3610
+        },
+        "log_loss": 0.27683275012195746,
+        "brier_score": 0.0742460347916056
+      },
+      "test": {
+        "accuracy": 0.9295,
+        "precision_cg": 0.9360406091370559,
+        "recall_cg": 0.922,
+        "f1_cg": 0.9289672544080605,
+        "specificity_or": 0.937,
+        "fpr_or_as_cg": 0.063,
+        "fnr_cg_as_or": 0.078,
+        "roc_auc": 0.980519,
+        "pr_auc": 0.9828752463857502,
+        "confusion_matrix": {
+          "tn": 937,
+          "fp": 63,
+          "fn": 78,
+          "tp": 922
+        },
+        "log_loss": 0.18011117772652296,
+        "brier_score": 0.05245899945904782
+      },
+      "classifier": "ComplementNB(alpha=0.25)",
+      "alpha": 0.25
+    },
+    {
+      "model_label": "TF-IDF + CNB",
+      "train_seconds": 0.2022335999936331,
+      "test_inference_ms_2k": 12.077890001819469,
+      "validation": {
+        "accuracy": 0.897625,
+        "precision_cg": 0.9017428643596868,
+        "recall_cg": 0.8925,
+        "f1_cg": 0.8970976253298153,
+        "specificity_or": 0.90275,
+        "fpr_or_as_cg": 0.09725,
+        "fnr_cg_as_or": 0.1075,
+        "roc_auc": 0.9594238749999999,
+        "pr_auc": 0.9589283988373137,
+        "confusion_matrix": {
+          "tn": 3611,
+          "fp": 389,
+          "fn": 430,
+          "tp": 3570
+        },
+        "log_loss": 0.2788763425235007,
+        "brier_score": 0.07682836646034014
+      },
+      "test": {
+        "accuracy": 0.9255,
+        "precision_cg": 0.9373072970195272,
+        "recall_cg": 0.912,
+        "f1_cg": 0.9244804865686771,
+        "specificity_or": 0.939,
+        "fpr_or_as_cg": 0.061,
+        "fnr_cg_as_or": 0.088,
+        "roc_auc": 0.97934,
+        "pr_auc": 0.9816862614628212,
+        "confusion_matrix": {
+          "tn": 939,
+          "fp": 61,
+          "fn": 88,
+          "tp": 912
+        },
+        "log_loss": 0.18491715139582476,
+        "brier_score": 0.05450965367639167
+      },
+      "classifier": "ComplementNB(alpha=0.5)",
+      "alpha": 0.5
+    },
+    {
+      "model_label": "TF-IDF + CNB",
+      "train_seconds": 0.19807779999973718,
+      "test_inference_ms_2k": 12.00269999972079,
+      "validation": {
+        "accuracy": 0.891625,
+        "precision_cg": 0.9067774603998962,
+        "recall_cg": 0.873,
+        "f1_cg": 0.8895682078716087,
+        "specificity_or": 0.91025,
+        "fpr_or_as_cg": 0.08975,
+        "fnr_cg_as_or": 0.127,
+        "roc_auc": 0.9552010625,
+        "pr_auc": 0.9539703454017896,
+        "confusion_matrix": {
+          "tn": 3641,
+          "fp": 359,
+          "fn": 508,
+          "tp": 3492
+        },
+        "log_loss": 0.2864153546827686,
+        "brier_score": 0.08134389012850968
+      },
+      "test": {
+        "accuracy": 0.9225,
+        "precision_cg": 0.9461457233368532,
+        "recall_cg": 0.896,
+        "f1_cg": 0.9203903441191577,
+        "specificity_or": 0.949,
+        "fpr_or_as_cg": 0.051,
+        "fnr_cg_as_or": 0.104,
+        "roc_auc": 0.977098,
+        "pr_auc": 0.9794725460534786,
+        "confusion_matrix": {
+          "tn": 949,
+          "fp": 51,
+          "fn": 104,
+          "tp": 896
+        },
+        "log_loss": 0.2004751308900435,
+        "brier_score": 0.059461033959561586
+      },
+      "classifier": "ComplementNB(alpha=1.0)",
+      "alpha": 1.0
+    },
+    {
+      "model_label": "TF-IDF + CNB",
+      "train_seconds": 0.19844770000054268,
+      "test_inference_ms_2k": 12.300310000864556,
+      "validation": {
+        "accuracy": 0.875625,
+        "precision_cg": 0.9179415855354659,
+        "recall_cg": 0.825,
+        "f1_cg": 0.8689927583936801,
+        "specificity_or": 0.92625,
+        "fpr_or_as_cg": 0.07375,
+        "fnr_cg_as_or": 0.175,
+        "roc_auc": 0.94887575,
+        "pr_auc": 0.9467564391279507,
+        "confusion_matrix": {
+          "tn": 3705,
+          "fp": 295,
+          "fn": 700,
+          "tp": 3300
+        },
+        "log_loss": 0.31188588114710875,
+        "brier_score": 0.09189081566800958
+      },
+      "test": {
+        "accuracy": 0.8975,
+        "precision_cg": 0.9532497149372862,
+        "recall_cg": 0.836,
+        "f1_cg": 0.8907831646244007,
+        "specificity_or": 0.959,
+        "fpr_or_as_cg": 0.041,
+        "fnr_cg_as_or": 0.164,
+        "roc_auc": 0.972594,
+        "pr_auc": 0.9750553130096484,
+        "confusion_matrix": {
+          "tn": 959,
+          "fp": 41,
+          "fn": 164,
+          "tp": 836
+        },
+        "log_loss": 0.2437540608101573,
+        "brier_score": 0.0730611649192874
+      },
+      "classifier": "ComplementNB(alpha=2.0)",
+      "alpha": 2.0
+    }
+  ]
+}

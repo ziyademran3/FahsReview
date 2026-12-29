@@ -1,0 +1,1495 @@
+{
+  "metadata": {
+    "dataset": "data/v8 (50,000 reviews: 40k train, 8k val, 2k test)",
+    "generated_at": "2026-12-29 17:03:05"
+  },
+  "models": {
+    "roberta": {
+      "model_id": "roberta-base",
+      "display_name": "RoBERTa (roberta-base)",
+      "algorithm": "Byte-Level BPE",
+      "cased": true,
+      "continuation_marker": "Ġ (leading space byte)",
+      "max_length": 512,
+      "tokenizer_class": "RobertaTokenizer",
+      "is_fast": true,
+      "vocab_size": 50265,
+      "special_tokens": {
+        "bos_or_cls": "<s>",
+        "eos_or_sep": "</s>",
+        "unk": "<unk>",
+        "pad": "<pad>",
+        "mask": "<mask>"
+      },
+      "speed_benchmark_10k": {
+        "n_reviews": 10000,
+        "runs": 3,
+        "mean_seconds": 0.6316659333339582,
+        "min_seconds": 0.6115073999972083,
+        "reviews_per_second": 15831.152943803061,
+        "ms_per_1000_reviews": 63.16659333339582
+      },
+      "all_50k_stats": {
+        "n_reviews": 50000,
+        "token_length": {
+          "mean": 62.86612,
+          "std": 63.95948808539355,
+          "min": 5.0,
+          "p25": 22.0,
+          "median": 39.0,
+          "p75": 78.0,
+          "p95": 201.0,
+          "p99": 320.0,
+          "max": 961.0
+        },
+        "word_length": {
+          "mean": 51.31534,
+          "std": 51.57494140262692,
+          "min": 5.0,
+          "p25": 18.0,
+          "median": 31.0,
+          "p75": 64.0,
+          "p95": 164.0,
+          "p99": 259.0,
+          "max": 300.0
+        },
+        "fertility": {
+          "mean": 1.236518975335064,
+          "std": 0.22502542914413817,
+          "min": 1.0,
+          "p25": 1.15,
+          "median": 1.2078286881657667,
+          "p75": 1.2830188679245282,
+          "p95": 1.4615384615384615,
+          "p99": 1.736842105263158,
+          "max": 22.8
+        },
+        "split_word_ratio_mean": 0.03939746509561932,
+        "unk_token_total": 0,
+        "reviews_with_unk": 0,
+        "reviews_with_unk_rate": 0.0,
+        "truncated_count_512": 6,
+        "truncation_rate_512": 0.00012,
+        "unique_vocab_used": 31237,
+        "by_label": {
+          "OR": {
+            "count": 25000,
+            "token_length": {
+              "mean": 60.57456,
+              "std": 66.00508374971128,
+              "min": 5.0,
+              "p25": 20.0,
+              "median": 37.0,
+              "p75": 74.0,
+              "p95": 204.0,
+              "p99": 332.0,
+              "max": 961.0
+            },
+            "fertility_mean": 1.2377652859014858,
+            "split_word_ratio_mean": 0.043318364244271344,
+            "truncation_rate": 0.00024,
+            "unk_token_total": 0
+          },
+          "CG": {
+            "count": 25000,
+            "token_length": {
+              "mean": 65.15768,
+              "std": 61.76130388048491,
+              "min": 7.0,
+              "p25": 24.0,
+              "median": 40.0,
+              "p75": 83.0,
+              "p95": 198.0,
+              "p99": 311.0,
+              "max": 510.0
+            },
+            "fertility_mean": 1.235272664768642,
+            "split_word_ratio_mean": 0.0354765659469673,
+            "truncation_rate": 0.0,
+            "unk_token_total": 0
+          }
+        }
+      }
+    },
+    "distilbert": {
+      "model_id": "distilbert-base-uncased",
+      "display_name": "DistilBERT (distilbert-base-uncased)",
+      "algorithm": "WordPiece",
+      "cased": false,
+      "continuation_marker": "## (subword suffix)",
+      "max_length": 512,
+      "tokenizer_class": "BertTokenizer",
+      "is_fast": true,
+      "vocab_size": 30522,
+      "special_tokens": {
+        "bos_or_cls": "[CLS]",
+        "eos_or_sep": "[SEP]",
+        "unk": "[UNK]",
+        "pad": "[PAD]",
+        "mask": "[MASK]"
+      },
+      "speed_benchmark_10k": {
+        "n_reviews": 10000,
+        "runs": 3,
+        "mean_seconds": 0.6931981666663584,
+        "min_seconds": 0.6629398000004585,
+        "reviews_per_second": 14425.889277940167,
+        "ms_per_1000_reviews": 69.31981666663583
+      },
+      "all_50k_stats": {
+        "n_reviews": 50000,
+        "token_length": {
+          "mean": 62.68652,
+          "std": 63.35508132967394,
+          "min": 5.0,
+          "p25": 22.0,
+          "median": 39.0,
+          "p75": 78.0,
+          "p95": 199.04999999999563,
+          "p99": 314.0,
+          "max": 1016.0
+        },
+        "word_length": {
+          "mean": 51.31534,
+          "std": 51.57494140262692,
+          "min": 5.0,
+          "p25": 18.0,
+          "median": 31.0,
+          "p75": 64.0,
+          "p95": 164.0,
+          "p99": 259.0,
+          "max": 300.0
+        },
+        "fertility": {
+          "mean": 1.2317548236788736,
+          "std": 0.2464037897258272,
+          "min": 1.0,
+          "p25": 1.1428571428571428,
+          "median": 1.2045454545454546,
+          "p75": 1.2806346222699605,
+          "p95": 1.45,
+          "p99": 1.6666666666666667,
+          "max": 23.8
+        },
+        "split_word_ratio_mean": 0.03092899323735693,
+        "unk_token_total": 248,
+        "reviews_with_unk": 207,
+        "reviews_with_unk_rate": 0.00414,
+        "truncated_count_512": 6,
+        "truncation_rate_512": 0.00012,
+        "unique_vocab_used": 19636,
+        "by_label": {
+          "OR": {
+            "count": 25000,
+            "token_length": {
+              "mean": 60.44584,
+              "std": 65.72526536039547,
+              "min": 5.0,
+              "p25": 19.0,
+              "median": 37.0,
+              "p75": 73.0,
+              "p95": 203.0,
+              "p99": 328.0,
+              "max": 1016.0
+            },
+            "fertility_mean": 1.2318016219153671,
+            "split_word_ratio_mean": 0.030351123551424133,
+            "truncation_rate": 0.00024,
+            "unk_token_total": 248
+          },
+          "CG": {
+            "count": 25000,
+            "token_length": {
+              "mean": 64.9272,
+              "std": 60.810203585911474,
+              "min": 7.0,
+              "p25": 24.0,
+              "median": 40.0,
+              "p75": 83.0,
+              "p95": 196.04999999999927,
+              "p99": 303.0,
+              "max": 404.0
+            },
+            "fertility_mean": 1.2317080254423798,
+            "split_word_ratio_mean": 0.031506862923289726,
+            "truncation_rate": 0.0,
+            "unk_token_total": 0
+          }
+        }
+      }
+    }
+  },
+  "splits": {
+    "train": {
+      "roberta": {
+        "n_reviews": 40000,
+        "token_length": {
+          "mean": 62.887675,
+          "std": 64.33795153790938,
+          "min": 5.0,
+          "p25": 22.0,
+          "median": 38.0,
+          "p75": 78.0,
+          "p95": 203.0,
+          "p99": 320.01000000000204,
+          "max": 961.0
+        },
+        "word_length": {
+          "mean": 51.367225,
+          "std": 52.00070452214446,
+          "min": 5.0,
+          "p25": 18.0,
+          "median": 31.0,
+          "p75": 64.0,
+          "p95": 166.0,
+          "p99": 260.0,
+          "max": 300.0
+        },
+        "fertility": {
+          "mean": 1.2371289220345711,
+          "std": 0.23664198274522907,
+          "min": 1.0,
+          "p25": 1.15,
+          "median": 1.2075471698113207,
+          "p75": 1.2837837837837838,
+          "p95": 1.4615384615384615,
+          "p99": 1.75,
+          "max": 22.8
+        },
+        "split_word_ratio_mean": 0.0393784037602128,
+        "unk_token_total": 0,
+        "reviews_with_unk": 0,
+        "reviews_with_unk_rate": 0.0,
+        "truncated_count_512": 3,
+        "truncation_rate_512": 7.5e-05,
+        "unique_vocab_used": 29606,
+        "by_label": {
+          "OR": {
+            "count": 20000,
+            "token_length": {
+              "mean": 60.50205,
+              "std": 65.93997646191193,
+              "min": 5.0,
+              "p25": 20.0,
+              "median": 37.0,
+              "p75": 73.0,
+              "p95": 204.0,
+              "p99": 333.0,
+              "max": 961.0
+            },
+            "fertility_mean": 1.2376188721714636,
+            "split_word_ratio_mean": 0.043511576581758825,
+            "truncation_rate": 0.00015,
+            "unk_token_total": 0
+          },
+          "CG": {
+            "count": 20000,
+            "token_length": {
+              "mean": 65.2733,
+              "std": 62.60416205900371,
+              "min": 7.0,
+              "p25": 24.0,
+              "median": 39.0,
+              "p75": 84.0,
+              "p95": 201.0,
+              "p99": 312.0,
+              "max": 405.0
+            },
+            "fertility_mean": 1.2366389718976785,
+            "split_word_ratio_mean": 0.03524523093866679,
+            "truncation_rate": 0.0,
+            "unk_token_total": 0
+          }
+        }
+      },
+      "distilbert": {
+        "n_reviews": 40000,
+        "token_length": {
+          "mean": 62.683525,
+          "std": 63.71879917712178,
+          "min": 5.0,
+          "p25": 22.0,
+          "median": 38.0,
+          "p75": 78.0,
+          "p95": 201.0,
+          "p99": 314.01000000000204,
+          "max": 1016.0
+        },
+        "word_length": {
+          "mean": 51.367225,
+          "std": 52.00070452214446,
+          "min": 5.0,
+          "p25": 18.0,
+          "median": 31.0,
+          "p75": 64.0,
+          "p95": 166.0,
+          "p99": 260.0,
+          "max": 300.0
+        },
+        "fertility": {
+          "mean": 1.2318385589951606,
+          "std": 0.25984519543059564,
+          "min": 1.0,
+          "p25": 1.1428571428571428,
+          "median": 1.2028985507246377,
+          "p75": 1.28,
+          "p95": 1.4516129032258065,
+          "p99": 1.6666666666666667,
+          "max": 23.8
+        },
+        "split_word_ratio_mean": 0.030637263511017945,
+        "unk_token_total": 201,
+        "reviews_with_unk": 170,
+        "reviews_with_unk_rate": 0.00425,
+        "truncated_count_512": 3,
+        "truncation_rate_512": 7.5e-05,
+        "unique_vocab_used": 18904,
+        "by_label": {
+          "OR": {
+            "count": 20000,
+            "token_length": {
+              "mean": 60.3517,
+              "std": 65.60275304520383,
+              "min": 5.0,
+              "p25": 20.0,
+              "median": 37.0,
+              "p75": 73.0,
+              "p95": 203.0,
+              "p99": 328.0,
+              "max": 1016.0
+            },
+            "fertility_mean": 1.2312213323371226,
+            "split_word_ratio_mean": 0.03042909160885418,
+            "truncation_rate": 0.00015,
+            "unk_token_total": 201
+          },
+          "CG": {
+            "count": 20000,
+            "token_length": {
+              "mean": 65.01535,
+              "std": 61.68934036263883,
+              "min": 7.0,
+              "p25": 24.0,
+              "median": 39.0,
+              "p75": 84.0,
+              "p95": 200.0,
+              "p99": 304.0,
+              "max": 404.0
+            },
+            "fertility_mean": 1.2324557856531984,
+            "split_word_ratio_mean": 0.0308454354131817,
+            "truncation_rate": 0.0,
+            "unk_token_total": 0
+          }
+        }
+      }
+    },
+    "validation": {
+      "roberta": {
+        "n_reviews": 8000,
+        "token_length": {
+          "mean": 62.28475,
+          "std": 65.55141811919479,
+          "min": 5.0,
+          "p25": 22.0,
+          "median": 37.0,
+          "p75": 77.0,
+          "p95": 207.0,
+          "p99": 324.0,
+          "max": 736.0
+        },
+        "word_length": {
+          "mean": 50.717625,
+          "std": 52.21968632000171,
+          "min": 5.0,
+          "p25": 18.0,
+          "median": 30.0,
+          "p75": 63.0,
+          "p95": 166.0,
+          "p99": 261.0,
+          "max": 300.0
+        },
+        "fertility": {
+          "mean": 1.2335866652934282,
+          "std": 0.17705999295354363,
+          "min": 1.0,
+          "p25": 1.1481481481481481,
+          "median": 1.2076712904581757,
+          "p75": 1.2827112387202624,
+          "p95": 1.4545454545454546,
+          "p99": 1.7000270270270277,
+          "max": 6.739130434782608
+        },
+        "split_word_ratio_mean": 0.03790483741137536,
+        "unk_token_total": 0,
+        "reviews_with_unk": 0,
+        "reviews_with_unk_rate": 0.0,
+        "truncated_count_512": 3,
+        "truncation_rate_512": 0.000375,
+        "unique_vocab_used": 17406,
+        "by_label": {
+          "OR": {
+            "count": 4000,
+            "token_length": {
+              "mean": 60.117,
+              "std": 67.05266445861791,
+              "min": 5.0,
+              "p25": 19.0,
+              "median": 36.0,
+              "p75": 73.0,
+              "p95": 206.04999999999973,
+              "p99": 339.00999999999976,
+              "max": 736.0
+            },
+            "fertility_mean": 1.236543695757437,
+            "split_word_ratio_mean": 0.04221314728925477,
+            "truncation_rate": 0.00075,
+            "unk_token_total": 0
+          },
+          "CG": {
+            "count": 4000,
+            "token_length": {
+              "mean": 64.4525,
+              "std": 63.94152597295439,
+              "min": 9.0,
+              "p25": 23.75,
+              "median": 38.0,
+              "p75": 81.0,
+              "p95": 207.04999999999973,
+              "p99": 314.00999999999976,
+              "max": 510.0
+            },
+            "fertility_mean": 1.2306296348294192,
+            "split_word_ratio_mean": 0.03359652753349594,
+            "truncation_rate": 0.0,
+            "unk_token_total": 0
+          }
+        }
+      },
+      "distilbert": {
+        "n_reviews": 8000,
+        "token_length": {
+          "mean": 61.90375,
+          "std": 64.63793186618443,
+          "min": 5.0,
+          "p25": 22.0,
+          "median": 37.0,
+          "p75": 76.0,
+          "p95": 203.0,
+          "p99": 316.0100000000002,
+          "max": 806.0
+        },
+        "word_length": {
+          "mean": 50.717625,
+          "std": 52.21968632000171,
+          "min": 5.0,
+          "p25": 18.0,
+          "median": 30.0,
+          "p75": 63.0,
+          "p95": 166.0,
+          "p99": 261.0,
+          "max": 300.0
+        },
+        "fertility": {
+          "mean": 1.2269776517776168,
+          "std": 0.190278962856382,
+          "min": 1.0,
+          "p25": 1.14,
+          "median": 1.2,
+          "p75": 1.28,
+          "p95": 1.445989074180563,
+          "p99": 1.6666666666666667,
+          "max": 7.913043478260869
+        },
+        "split_word_ratio_mean": 0.02967585672894983,
+        "unk_token_total": 37,
+        "reviews_with_unk": 29,
+        "reviews_with_unk_rate": 0.003625,
+        "truncated_count_512": 3,
+        "truncation_rate_512": 0.000375,
+        "unique_vocab_used": 12376,
+        "by_label": {
+          "OR": {
+            "count": 4000,
+            "token_length": {
+              "mean": 59.8825,
+              "std": 66.55943354438948,
+              "min": 5.0,
+              "p25": 19.0,
+              "median": 36.0,
+              "p75": 73.0,
+              "p95": 203.0,
+              "p99": 328.00999999999976,
+              "max": 806.0
+            },
+            "fertility_mean": 1.231634484372551,
+            "split_word_ratio_mean": 0.0303382012919568,
+            "truncation_rate": 0.00075,
+            "unk_token_total": 37
+          },
+          "CG": {
+            "count": 4000,
+            "token_length": {
+              "mean": 63.925,
+              "std": 62.592294853280464,
+              "min": 9.0,
+              "p25": 23.0,
+              "median": 38.0,
+              "p75": 80.0,
+              "p95": 203.09999999999945,
+              "p99": 308.0,
+              "max": 354.0
+            },
+            "fertility_mean": 1.222320819182682,
+            "split_word_ratio_mean": 0.02901351216594286,
+            "truncation_rate": 0.0,
+            "unk_token_total": 0
+          }
+        }
+      }
+    },
+    "test": {
+      "roberta": {
+        "n_reviews": 2000,
+        "token_length": {
+          "mean": 64.7605,
+          "std": 47.854562371314195,
+          "min": 5.0,
+          "p25": 34.0,
+          "median": 56.0,
+          "p75": 84.0,
+          "p95": 148.04999999999995,
+          "p99": 256.0,
+          "max": 361.0
+        },
+        "word_length": {
+          "mean": 52.6685,
+          "std": 38.82013147517664,
+          "min": 5.0,
+          "p25": 27.0,
+          "median": 47.0,
+          "p75": 67.0,
+          "p95": 118.04999999999995,
+          "p99": 205.0,
+          "max": 300.0
+        },
+        "fertility": {
+          "mean": 1.2360492815114665,
+          "std": 0.14310665458444957,
+          "min": 1.0,
+          "p25": 1.1666666666666667,
+          "median": 1.2127659574468086,
+          "p75": 1.2777777777777777,
+          "p95": 1.4375,
+          "p99": 1.6666666666666667,
+          "max": 4.875
+        },
+        "split_word_ratio_mean": 0.04574920254072539,
+        "unk_token_total": 0,
+        "reviews_with_unk": 0,
+        "reviews_with_unk_rate": 0.0,
+        "truncated_count_512": 0,
+        "truncation_rate_512": 0.0,
+        "unique_vocab_used": 9476,
+        "by_label": {
+          "OR": {
+            "count": 1000,
+            "token_length": {
+              "mean": 63.855,
+              "std": 62.922364664719964,
+              "min": 5.0,
+              "p25": 20.75,
+              "median": 42.0,
+              "p75": 85.0,
+              "p95": 197.04999999999995,
+              "p99": 314.01,
+              "max": 361.0
+            },
+            "fertility_mean": 1.245579921078127,
+            "split_word_ratio_mean": 0.04387498531458786,
+            "truncation_rate": 0.0,
+            "unk_token_total": 0
+          },
+          "CG": {
+            "count": 1000,
+            "token_length": {
+              "mean": 65.666,
+              "std": 24.884823567789265,
+              "min": 22.0,
+              "p25": 48.0,
+              "median": 60.0,
+              "p75": 80.25,
+              "p95": 109.0,
+              "p99": 129.0,
+              "max": 139.0
+            },
+            "fertility_mean": 1.2265186419448055,
+            "split_word_ratio_mean": 0.04762341976686292,
+            "truncation_rate": 0.0,
+            "unk_token_total": 0
+          }
+        }
+      },
+      "distilbert": {
+        "n_reviews": 2000,
+        "token_length": {
+          "mean": 65.8775,
+          "std": 49.19419166680148,
+          "min": 5.0,
+          "p25": 34.0,
+          "median": 57.0,
+          "p75": 84.25,
+          "p95": 149.04999999999995,
+          "p99": 258.0799999999999,
+          "max": 371.0
+        },
+        "word_length": {
+          "mean": 52.6685,
+          "std": 38.82013147517664,
+          "min": 5.0,
+          "p25": 27.0,
+          "median": 47.0,
+          "p75": 67.0,
+          "p95": 118.04999999999995,
+          "p99": 205.0,
+          "max": 300.0
+        },
+        "fertility": {
+          "mean": 1.2491888049581628,
+          "std": 0.14919944292906712,
+          "min": 1.0,
+          "p25": 1.1788533834586465,
+          "median": 1.2333333333333334,
+          "p75": 1.2947000915750917,
+          "p95": 1.4444444444444444,
+          "p99": 1.6384084001105277,
+          "max": 5.375
+        },
+        "split_word_ratio_mean": 0.04177613379776508,
+        "unk_token_total": 10,
+        "reviews_with_unk": 8,
+        "reviews_with_unk_rate": 0.004,
+        "truncated_count_512": 0,
+        "truncation_rate_512": 0.0,
+        "unique_vocab_used": 7232,
+        "by_label": {
+          "OR": {
+            "count": 1000,
+            "token_length": {
+              "mean": 64.582,
+              "std": 64.66568855274024,
+              "min": 5.0,
+              "p25": 19.0,
+              "median": 42.0,
+              "p75": 85.0,
+              "p95": 202.04999999999995,
+              "p99": 327.03,
+              "max": 371.0
+            },
+            "fertility_mean": 1.2440759636515208,
+            "split_word_ratio_mean": 0.028843451440692492,
+            "truncation_rate": 0.0,
+            "unk_token_total": 10
+          },
+          "CG": {
+            "count": 1000,
+            "token_length": {
+              "mean": 67.173,
+              "std": 25.595489270572656,
+              "min": 23.0,
+              "p25": 49.75,
+              "median": 62.0,
+              "p75": 80.0,
+              "p95": 113.0,
+              "p99": 132.0,
+              "max": 140.0
+            },
+            "fertility_mean": 1.2543016462648042,
+            "split_word_ratio_mean": 0.05470881615483768,
+            "truncation_rate": 0.0,
+            "unk_token_total": 0
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "title": "Test OR review (short)",
+      "text": "Take your tag and look at the silver cap.  That silver cap turns a very slight bit and then comes off to expose the internal battery.  This is where this tag holder has a major design flaw.  The holder holds the tag but doesn't cover the ed",
+      "whitespace_words": 47,
+      "roberta_token_count": 54,
+      "distilbert_token_count": 52,
+      "roberta_tokens_preview": [
+        "Take",
+        "Ġyour",
+        "Ġtag",
+        "Ġand",
+        "Ġlook",
+        "Ġat",
+        "Ġthe",
+        "Ġsilver",
+        "Ġcap",
+        ".",
+        "Ġ",
+        "ĠThat",
+        "Ġsilver",
+        "Ġcap",
+        "Ġturns",
+        "Ġa",
+        "Ġvery",
+        "Ġslight",
+        "Ġbit",
+        "Ġand",
+        "Ġthen",
+        "Ġcomes",
+        "Ġoff",
+        "Ġto",
+        "Ġexpose",
+        "Ġthe",
+        "Ġinternal",
+        "Ġbattery",
+        ".",
+        "Ġ",
+        "ĠThis",
+        "Ġis",
+        "Ġwhere",
+        "Ġthis",
+        "Ġtag"
+      ],
+      "distilbert_tokens_preview": [
+        "take",
+        "your",
+        "tag",
+        "and",
+        "look",
+        "at",
+        "the",
+        "silver",
+        "cap",
+        ".",
+        "that",
+        "silver",
+        "cap",
+        "turns",
+        "a",
+        "very",
+        "slight",
+        "bit",
+        "and",
+        "then",
+        "comes",
+        "off",
+        "to",
+        "expose",
+        "the",
+        "internal",
+        "battery",
+        ".",
+        "this",
+        "is",
+        "where",
+        "this",
+        "tag",
+        "holder",
+        "has"
+      ],
+      "distilbert_unk_count": 0
+    },
+    {
+      "title": "Test CG review (short)",
+      "text": "Keeps bath towels crisp and well-ventilated on the wall, although the brushed nickel mounting screws stripped easily during installation. Using my own wall anchors solved the wobble completely.",
+      "whitespace_words": 28,
+      "roberta_token_count": 36,
+      "distilbert_token_count": 37,
+      "roberta_tokens_preview": [
+        "Keep",
+        "s",
+        "Ġbath",
+        "Ġtowels",
+        "Ġcrisp",
+        "Ġand",
+        "Ġwell",
+        "-",
+        "vent",
+        "ilated",
+        "Ġon",
+        "Ġthe",
+        "Ġwall",
+        ",",
+        "Ġalthough",
+        "Ġthe",
+        "Ġbrushed",
+        "Ġnickel",
+        "Ġmounting",
+        "Ġscrews",
+        "Ġstripped",
+        "Ġeasily",
+        "Ġduring",
+        "Ġinstallation",
+        ".",
+        "ĠUsing",
+        "Ġmy",
+        "Ġown",
+        "Ġwall",
+        "Ġanchors",
+        "Ġsolved",
+        "Ġthe",
+        "Ġwob",
+        "ble",
+        "Ġcompletely"
+      ],
+      "distilbert_tokens_preview": [
+        "keeps",
+        "bath",
+        "towels",
+        "crisp",
+        "and",
+        "well",
+        "-",
+        "vent",
+        "##ila",
+        "##ted",
+        "on",
+        "the",
+        "wall",
+        ",",
+        "although",
+        "the",
+        "brushed",
+        "nickel",
+        "mounting",
+        "screw",
+        "##s",
+        "stripped",
+        "easily",
+        "during",
+        "installation",
+        ".",
+        "using",
+        "my",
+        "own",
+        "wall",
+        "anchors",
+        "solved",
+        "the",
+        "wo",
+        "##bble"
+      ],
+      "distilbert_unk_count": 0
+    },
+    {
+      "title": "Uppercase / emphasis review",
+      "text": "Normally I like NYX products but not this one. It leaves a funny coating on your eyebrows and pushes them down so much they look thinner than they are. Not worth it.",
+      "whitespace_words": 32,
+      "roberta_token_count": 36,
+      "distilbert_token_count": 36,
+      "roberta_tokens_preview": [
+        "Normally",
+        "ĠI",
+        "Ġlike",
+        "ĠNY",
+        "X",
+        "Ġproducts",
+        "Ġbut",
+        "Ġnot",
+        "Ġthis",
+        "Ġone",
+        ".",
+        "ĠIt",
+        "Ġleaves",
+        "Ġa",
+        "Ġfunny",
+        "Ġcoating",
+        "Ġon",
+        "Ġyour",
+        "Ġeyebrows",
+        "Ġand",
+        "Ġpushes",
+        "Ġthem",
+        "Ġdown",
+        "Ġso",
+        "Ġmuch",
+        "Ġthey",
+        "Ġlook",
+        "Ġthinner",
+        "Ġthan",
+        "Ġthey",
+        "Ġare",
+        ".",
+        "ĠNot",
+        "Ġworth",
+        "Ġit"
+      ],
+      "distilbert_tokens_preview": [
+        "normally",
+        "i",
+        "like",
+        "ny",
+        "##x",
+        "products",
+        "but",
+        "not",
+        "this",
+        "one",
+        ".",
+        "it",
+        "leaves",
+        "a",
+        "funny",
+        "coating",
+        "on",
+        "your",
+        "eyebrows",
+        "and",
+        "pushes",
+        "them",
+        "down",
+        "so",
+        "much",
+        "they",
+        "look",
+        "thinner",
+        "than",
+        "they",
+        "are",
+        ".",
+        "not",
+        "worth",
+        "it"
+      ],
+      "distilbert_unk_count": 0
+    },
+    {
+      "title": "Unicode / symbol causing [UNK] in WordPiece",
+      "text": "Either my head is too small or these are HUGE.... They fall off after a few minutes of low intensity activity 😒",
+      "whitespace_words": 22,
+      "roberta_token_count": 24,
+      "distilbert_token_count": 26,
+      "roberta_tokens_preview": [
+        "Either",
+        "Ġmy",
+        "Ġhead",
+        "Ġis",
+        "Ġtoo",
+        "Ġsmall",
+        "Ġor",
+        "Ġthese",
+        "Ġare",
+        "ĠHUGE",
+        "....",
+        "ĠThey",
+        "Ġfall",
+        "Ġoff",
+        "Ġafter",
+        "Ġa",
+        "Ġfew",
+        "Ġminutes",
+        "Ġof",
+        "Ġlow",
+        "Ġintensity",
+        "Ġactivity",
+        "ĠðŁĺ",
+        "Ĵ"
+      ],
+      "distilbert_tokens_preview": [
+        "either",
+        "my",
+        "head",
+        "is",
+        "too",
+        "small",
+        "or",
+        "these",
+        "are",
+        "huge",
+        ".",
+        ".",
+        ".",
+        ".",
+        "they",
+        "fall",
+        "off",
+        "after",
+        "a",
+        "few",
+        "minutes",
+        "of",
+        "low",
+        "intensity",
+        "activity",
+        "[UNK]"
+      ],
+      "distilbert_unk_count": 1
+    }
+  ],
+  "head_to_head_50k": {
+    "roberta_shorter_count": 18480,
+    "distilbert_shorter_count": 17854,
+    "equal_length_count": 13666,
+    "mean_token_diff_roberta_minus_distilbert": 0.1796,
+    "pct_reviews_roberta_fewer_tokens": 0.3696
+  },
+  "track_b_tokenizer_classifier_matrix": [
+    {
+      "feature_key": "b1_word_char",
+      "feature_label": "B1 Near-Raw (Word 1-3 + Char 3-5)",
+      "n_features": 160000,
+      "tokenize_seconds_50k": 35.53940100000182,
+      "vectorize_seconds": 0.0,
+      "classifier": "LogisticRegression",
+      "best_C": 5.0,
+      "train_seconds": 4.547353199995996,
+      "validation": {
+        "accuracy": 0.935625,
+        "precision_cg": 0.9510742945896972,
+        "recall_cg": 0.9185,
+        "f1_cg": 0.9345033702149307,
+        "specificity_or": 0.95275,
+        "fpr_or_as_cg": 0.04725,
+        "fnr_cg_as_or": 0.0815,
+        "roc_auc": 0.9824219375000001,
+        "pr_auc": 0.9840489710201337,
+        "confusion_matrix": {
+          "tn": 3811,
+          "fp": 189,
+          "fn": 326,
+          "tp": 3674
+        },
+        "log_loss": 0.1740501645311399,
+        "brier_score": 0.04997853388245184
+      },
+      "test": {
+        "accuracy": 0.959,
+        "precision_cg": 0.9645748987854251,
+        "recall_cg": 0.953,
+        "f1_cg": 0.9587525150905433,
+        "specificity_or": 0.965,
+        "fpr_or_as_cg": 0.035,
+        "fnr_cg_as_or": 0.047,
+        "roc_auc": 0.9926839999999999,
+        "pr_auc": 0.9927567297858572,
+        "confusion_matrix": {
+          "tn": 965,
+          "fp": 35,
+          "fn": 47,
+          "tp": 953
+        },
+        "log_loss": 0.12412475870746786,
+        "brier_score": 0.033044920847115355
+      }
+    },
+    {
+      "feature_key": "b1_word_char",
+      "feature_label": "B1 Near-Raw (Word 1-3 + Char 3-5)",
+      "n_features": 160000,
+      "tokenize_seconds_50k": 35.53940100000182,
+      "vectorize_seconds": 0.0,
+      "classifier": "LinearSVC",
+      "best_C": 1.0,
+      "train_seconds": 2.9057488000034937,
+      "validation": {
+        "accuracy": 0.94125,
+        "precision_cg": 0.9544284243048403,
+        "recall_cg": 0.92675,
+        "f1_cg": 0.9403855910705226,
+        "specificity_or": 0.95575,
+        "fpr_or_as_cg": 0.04425,
+        "fnr_cg_as_or": 0.07325,
+        "roc_auc": 0.9845477499999999,
+        "pr_auc": 0.9860555057989847,
+        "confusion_matrix": {
+          "tn": 3823,
+          "fp": 177,
+          "fn": 293,
+          "tp": 3707
+        }
+      },
+      "test": {
+        "accuracy": 0.961,
+        "precision_cg": 0.9656565656565657,
+        "recall_cg": 0.956,
+        "f1_cg": 0.9608040201005025,
+        "specificity_or": 0.966,
+        "fpr_or_as_cg": 0.034,
+        "fnr_cg_as_or": 0.044,
+        "roc_auc": 0.992652,
+        "pr_auc": 0.9925671320554244,
+        "confusion_matrix": {
+          "tn": 966,
+          "fp": 34,
+          "fn": 44,
+          "tp": 956
+        }
+      }
+    },
+    {
+      "feature_key": "roberta_unigram",
+      "feature_label": "RoBERTa BPE Tokens (1-gram)",
+      "n_features": 22070,
+      "tokenize_seconds_50k": 5.698364700001548,
+      "vectorize_seconds": 1.7262169999958132,
+      "classifier": "LogisticRegression",
+      "best_C": 5.0,
+      "train_seconds": 0.2946224999977858,
+      "validation": {
+        "accuracy": 0.896,
+        "precision_cg": 0.9137931034482759,
+        "recall_cg": 0.8745,
+        "f1_cg": 0.8937148696985181,
+        "specificity_or": 0.9175,
+        "fpr_or_as_cg": 0.0825,
+        "fnr_cg_as_or": 0.1255,
+        "roc_auc": 0.9632933124999999,
+        "pr_auc": 0.9658085413525094,
+        "confusion_matrix": {
+          "tn": 3670,
+          "fp": 330,
+          "fn": 502,
+          "tp": 3498
+        },
+        "log_loss": 0.24708107207773247,
+        "brier_score": 0.07468355221846185
+      },
+      "test": {
+        "accuracy": 0.9245,
+        "precision_cg": 0.9141463414634147,
+        "recall_cg": 0.937,
+        "f1_cg": 0.9254320987654321,
+        "specificity_or": 0.912,
+        "fpr_or_as_cg": 0.088,
+        "fnr_cg_as_or": 0.063,
+        "roc_auc": 0.977155,
+        "pr_auc": 0.9768630731406269,
+        "confusion_matrix": {
+          "tn": 912,
+          "fp": 88,
+          "fn": 63,
+          "tp": 937
+        },
+        "log_loss": 0.19730390548567533,
+        "brier_score": 0.05771850913823664
+      }
+    },
+    {
+      "feature_key": "roberta_unigram",
+      "feature_label": "RoBERTa BPE Tokens (1-gram)",
+      "n_features": 22070,
+      "tokenize_seconds_50k": 5.698364700001548,
+      "vectorize_seconds": 1.7262169999958132,
+      "classifier": "LinearSVC",
+      "best_C": 0.5,
+      "train_seconds": 0.6519371999966097,
+      "validation": {
+        "accuracy": 0.8955,
+        "precision_cg": 0.9134866701515943,
+        "recall_cg": 0.87375,
+        "f1_cg": 0.8931765908510094,
+        "specificity_or": 0.91725,
+        "fpr_or_as_cg": 0.08275,
+        "fnr_cg_as_or": 0.12625,
+        "roc_auc": 0.9637491875000002,
+        "pr_auc": 0.9663170628651852,
+        "confusion_matrix": {
+          "tn": 3669,
+          "fp": 331,
+          "fn": 505,
+          "tp": 3495
+        }
+      },
+      "test": {
+        "accuracy": 0.92,
+        "precision_cg": 0.912573673870334,
+        "recall_cg": 0.929,
+        "f1_cg": 0.9207135777998018,
+        "specificity_or": 0.911,
+        "fpr_or_as_cg": 0.089,
+        "fnr_cg_as_or": 0.071,
+        "roc_auc": 0.9757220000000001,
+        "pr_auc": 0.9759798806400655,
+        "confusion_matrix": {
+          "tn": 911,
+          "fp": 89,
+          "fn": 71,
+          "tp": 929
+        }
+      }
+    },
+    {
+      "feature_key": "roberta_bigram",
+      "feature_label": "RoBERTa BPE Tokens (1-2 gram)",
+      "n_features": 120000,
+      "tokenize_seconds_50k": 5.698364700001548,
+      "vectorize_seconds": 7.304993799996737,
+      "classifier": "LogisticRegression",
+      "best_C": 5.0,
+      "train_seconds": 1.1054946999938693,
+      "validation": {
+        "accuracy": 0.93775,
+        "precision_cg": 0.9569415448851775,
+        "recall_cg": 0.91675,
+        "f1_cg": 0.936414708886619,
+        "specificity_or": 0.95875,
+        "fpr_or_as_cg": 0.04125,
+        "fnr_cg_as_or": 0.08325,
+        "roc_auc": 0.9857971875,
+        "pr_auc": 0.9869488264274455,
+        "confusion_matrix": {
+          "tn": 3835,
+          "fp": 165,
+          "fn": 333,
+          "tp": 3667
+        },
+        "log_loss": 0.17013677547759276,
+        "brier_score": 0.047815953631344256
+      },
+      "test": {
+        "accuracy": 0.9475,
+        "precision_cg": 0.9524772497472194,
+        "recall_cg": 0.942,
+        "f1_cg": 0.947209653092006,
+        "specificity_or": 0.953,
+        "fpr_or_as_cg": 0.047,
+        "fnr_cg_as_or": 0.058,
+        "roc_auc": 0.99029,
+        "pr_auc": 0.9908006890522306,
+        "confusion_matrix": {
+          "tn": 953,
+          "fp": 47,
+          "fn": 58,
+          "tp": 942
+        },
+        "log_loss": 0.1513326071751071,
+        "brier_score": 0.041490382012894116
+      }
+    },
+    {
+      "feature_key": "roberta_bigram",
+      "feature_label": "RoBERTa BPE Tokens (1-2 gram)",
+      "n_features": 120000,
+      "tokenize_seconds_50k": 5.698364700001548,
+      "vectorize_seconds": 7.304993799996737,
+      "classifier": "LinearSVC",
+      "best_C": 1.0,
+      "train_seconds": 1.0421768999949563,
+      "validation": {
+        "accuracy": 0.94575,
+        "precision_cg": 0.9571794871794872,
+        "recall_cg": 0.93325,
+        "f1_cg": 0.9450632911392405,
+        "specificity_or": 0.95825,
+        "fpr_or_as_cg": 0.04175,
+        "fnr_cg_as_or": 0.06675,
+        "roc_auc": 0.988113125,
+        "pr_auc": 0.9890129569736124,
+        "confusion_matrix": {
+          "tn": 3833,
+          "fp": 167,
+          "fn": 267,
+          "tp": 3733
+        }
+      },
+      "test": {
+        "accuracy": 0.947,
+        "precision_cg": 0.9515151515151515,
+        "recall_cg": 0.942,
+        "f1_cg": 0.9467336683417086,
+        "specificity_or": 0.952,
+        "fpr_or_as_cg": 0.048,
+        "fnr_cg_as_or": 0.058,
+        "roc_auc": 0.990663,
+        "pr_auc": 0.9912494521329084,
+        "confusion_matrix": {
+          "tn": 952,
+          "fp": 48,
+          "fn": 58,
+          "tp": 942
+        }
+      }
+    },
+    {
+      "feature_key": "distilbert_unigram",
+      "feature_label": "DistilBERT WordPiece Tokens (1-gram)",
+      "n_features": 15270,
+      "tokenize_seconds_50k": 5.745729000002029,
+      "vectorize_seconds": 1.4690222000062931,
+      "classifier": "LogisticRegression",
+      "best_C": 5.0,
+      "train_seconds": 0.47201959999802057,
+      "validation": {
+        "accuracy": 0.882375,
+        "precision_cg": 0.9009174311926605,
+        "recall_cg": 0.85925,
+        "f1_cg": 0.8795905310300703,
+        "specificity_or": 0.9055,
+        "fpr_or_as_cg": 0.0945,
+        "fnr_cg_as_or": 0.14075,
+        "roc_auc": 0.95058425,
+        "pr_auc": 0.953928998048875,
+        "confusion_matrix": {
+          "tn": 3622,
+          "fp": 378,
+          "fn": 563,
+          "tp": 3437
+        },
+        "log_loss": 0.2859355742249798,
+        "brier_score": 0.0868175128669805
+      },
+      "test": {
+        "accuracy": 0.924,
+        "precision_cg": 0.9132553606237817,
+        "recall_cg": 0.937,
+        "f1_cg": 0.9249753208292202,
+        "specificity_or": 0.911,
+        "fpr_or_as_cg": 0.089,
+        "fnr_cg_as_or": 0.063,
+        "roc_auc": 0.9771580000000001,
+        "pr_auc": 0.9768491841647309,
+        "confusion_matrix": {
+          "tn": 911,
+          "fp": 89,
+          "fn": 63,
+          "tp": 937
+        },
+        "log_loss": 0.20098912206333874,
+        "brier_score": 0.05850270580824151
+      }
+    },
+    {
+      "feature_key": "distilbert_unigram",
+      "feature_label": "DistilBERT WordPiece Tokens (1-gram)",
+      "n_features": 15270,
+      "tokenize_seconds_50k": 5.745729000002029,
+      "vectorize_seconds": 1.4690222000062931,
+      "classifier": "LinearSVC",
+      "best_C": 0.5,
+      "train_seconds": 0.8206663000019034,
+      "validation": {
+        "accuracy": 0.880375,
+        "precision_cg": 0.8986114749803511,
+        "recall_cg": 0.8575,
+        "f1_cg": 0.877574517078163,
+        "specificity_or": 0.90325,
+        "fpr_or_as_cg": 0.09675,
+        "fnr_cg_as_or": 0.1425,
+        "roc_auc": 0.950722125,
+        "pr_auc": 0.9542721628482511,
+        "confusion_matrix": {
+          "tn": 3613,
+          "fp": 387,
+          "fn": 570,
+          "tp": 3430
+        }
+      },
+      "test": {
+        "accuracy": 0.9245,
+        "precision_cg": 0.9133398247322297,
+        "recall_cg": 0.938,
+        "f1_cg": 0.9255056734089788,
+        "specificity_or": 0.911,
+        "fpr_or_as_cg": 0.089,
+        "fnr_cg_as_or": 0.062,
+        "roc_auc": 0.9780599999999999,
+        "pr_auc": 0.9778267751950358,
+        "confusion_matrix": {
+          "tn": 911,
+          "fp": 89,
+          "fn": 62,
+          "tp": 938
+        }
+      }
+    },
+    {
+      "feature_key": "distilbert_bigram",
+      "feature_label": "DistilBERT WordPiece Tokens (1-2 gram)",
+      "n_features": 120000,
+      "tokenize_seconds_50k": 5.745729000002029,
+      "vectorize_seconds": 7.342806299995573,
+      "classifier": "LogisticRegression",
+      "best_C": 5.0,
+      "train_seconds": 2.0382847000000766,
+      "validation": {
+        "accuracy": 0.93625,
+        "precision_cg": 0.9544270833333334,
+        "recall_cg": 0.91625,
+        "f1_cg": 0.9349489795918368,
+        "specificity_or": 0.95625,
+        "fpr_or_as_cg": 0.04375,
+        "fnr_cg_as_or": 0.08375,
+        "roc_auc": 0.983623125,
+        "pr_auc": 0.9853802721646745,
+        "confusion_matrix": {
+          "tn": 3825,
+          "fp": 175,
+          "fn": 335,
+          "tp": 3665
+        },
+        "log_loss": 0.17933520340302506,
+        "brier_score": 0.05005977726723541
+      },
+      "test": {
+        "accuracy": 0.96,
+        "precision_cg": 0.9627766599597586,
+        "recall_cg": 0.957,
+        "f1_cg": 0.9598796389167502,
+        "specificity_or": 0.963,
+        "fpr_or_as_cg": 0.037,
+        "fnr_cg_as_or": 0.043,
+        "roc_auc": 0.992777,
+        "pr_auc": 0.9927477535385648,
+        "confusion_matrix": {
+          "tn": 963,
+          "fp": 37,
+          "fn": 43,
+          "tp": 957
+        },
+        "log_loss": 0.1385037921408577,
+        "brier_score": 0.036321775007573685
+      }
+    },
+    {
+      "feature_key": "distilbert_bigram",
+      "feature_label": "DistilBERT WordPiece Tokens (1-2 gram)",
+      "n_features": 120000,
+      "tokenize_seconds_50k": 5.745729000002029,
+      "vectorize_seconds": 7.342806299995573,
+      "classifier": "LinearSVC",
+      "best_C": 1.0,
+      "train_seconds": 0.9996325000029174,
+      "validation": {
+        "accuracy": 0.94025,
+        "precision_cg": 0.9506141248720573,
+        "recall_cg": 0.92875,
+        "f1_cg": 0.9395548811330299,
+        "specificity_or": 0.95175,
+        "fpr_or_as_cg": 0.04825,
+        "fnr_cg_as_or": 0.07125,
+        "roc_auc": 0.985070375,
+        "pr_auc": 0.9866895657287992,
+        "confusion_matrix": {
+          "tn": 3807,
+          "fp": 193,
+          "fn": 285,
+          "tp": 3715
+        }
+      },
+      "test": {
+        "accuracy": 0.9605,
+        "precision_cg": 0.9582089552238806,
+        "recall_cg": 0.963,
+        "f1_cg": 0.9605985037406484,
+        "specificity_or": 0.958,
+        "fpr_or_as_cg": 0.042,
+        "fnr_cg_as_or": 0.037,
+        "roc_auc": 0.992837,
+        "pr_auc": 0.9926042429671851,
+        "confusion_matrix": {
+          "tn": 958,
+          "fp": 42,
+          "fn": 37,
+          "tp": 963
+        }
+      }
+    }
+  ]
+}
