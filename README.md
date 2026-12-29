@@ -11,11 +11,11 @@ app_port: 7860
 
 # FahsReview — AI & Fake Review Detector
 
-Live app: [FahsReview on Hugging Face Spaces](https://reviewsignal-ai-fahsreview.hf.space/)
+Live app: [FahsReview on Cloudflare Pages](https://fahsreview.pages.dev/) · Backend API: [FahsReview on Hugging Face Spaces](https://reviewsignal-ai-fahsreview.hf.space/)
 
 Source code: [ziyademran3/FahsReview on GitHub](https://github.com/ziyademran3/FahsReview)
 
-**FahsReview** is a free AI review detector for English product reviews. It scores text between `0` and `1` to estimate how closely a review's writing resembles original human-written reviews (**OR**) versus AI-generated / machine-generated reviews (**AI/CG**), and highlights the exact words and phrases that pushed the score in each direction. It is a statistical research demo — **not** a detector of whether a human review is deceptive or proof of authorship. Read [About the Model](https://reviewsignal-ai-fahsreview.hf.space/about) and its limitations before interpreting any score.
+**FahsReview** is a free AI review detector for English product reviews. It scores text between `0` and `1` to estimate how closely a review's writing resembles original human-written reviews (**OR**) versus AI-generated / machine-generated reviews (**AI/CG**), and highlights the exact words and phrases that pushed the score in each direction. It is a statistical research demo — **not** a detector of whether a human review is deceptive or proof of authorship. Read [About the Model](https://fahsreview.pages.dev/about) and its limitations before interpreting any score.
 
 ## Key features
 
@@ -40,7 +40,7 @@ From `reports/final_model.json` and `reports/borderline_selection.json`:
 
 On startup, the API verifies that `models/b1_v8.joblib` matches the SHA-256 digest in `reports/final_model.json` and that `reports/borderline_selection.json` matches both the threshold and the model digest. Do not retrain or alter the frozen model just to run the website.
 
-For model performance notes, dataset breakdown, and limitations, see [About the Model](https://reviewsignal-ai-fahsreview.hf.space/about).
+For model performance notes, dataset breakdown, and limitations, see [About the Model](https://fahsreview.pages.dev/about).
 
 ## Requirements
 
@@ -112,7 +112,8 @@ Each `/analyze` response includes `signals_or`, `common_signals_or`, `signals_cg
 - `src/signals.py` — batch behavioral signals (near-copies, posting bursts, repeated reviewers)
 - `src/text_rules.py` — shared word-count bounds (`MIN_WORDS`, `MAX_WORDS`)
 - `static/` — analyzer UI, About page, CSS, fonts, icons, and client-side JS
+- `scripts/` — data splitting, model training, tokenizer/model comparison, and Cloudflare Pages build script (`build_pages.py`)
 - `models/b1_v8.joblib` — frozen B1 model artifact
-- `reports/` — `final_model.json` and `borderline_selection.json`
+- `reports/` — `final_model.json`, `borderline_selection.json`, `extra_models_comparison.json`, and `tokenizer_comparison.json`
 - `data/v8/` — dataset split CSVs. The datasets are not distributed in this repository.
 - `tests/` — Python (`pytest`) and Node.js unit tests
